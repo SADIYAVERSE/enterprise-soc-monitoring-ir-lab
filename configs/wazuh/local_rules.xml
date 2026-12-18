@@ -1,0 +1,134 @@
+<!--
+  Enterprise SOC Monitoring and Incident Response Lab
+  Wazuh local rules - /var/ossec/etc/rules/local_rules.xml
+  Author: SADIYAVERSE
+  NOTE: Test with /var/ossec/bin/wazuh-logtest after deployment.
+-->
+<group name="local,syslog,sshd,auth,suricata,syscheck,">
+
+  <!-- Base: group SSH auth failures -->
+  <rule id="100100" level="5">
+    <if_sid>5710</if_sid>
+    <description>SOC-001: SSH authentication failure detected (single)</description>
+    <group>authentication_failed,sshd,bruteforce,</group>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+  </rule>
+
+  <!-- Correlation: multiple SSH failures from same source -->
+  <rule id="100101" level="10" frequency="5" timeframe="120">
+    <if_matched_sid>100100</if_matched_sid>
+    <same_srcip />
+    <description>SOC-001: SSH brute force suspected - 5 failures in 120s from same source</description>
+    <group>authentication_failed,sshd,bruteforce,</group>
+    <mitre>
+      <id>T1110.001</id>
+    </mitre>
+  </rule>
+
+  <!-- Correlation: brute force followed by success -->
+  <rule id="100102" level="12" frequency="5" timeframe="300">
+    <if_matched_sid>5715</if_matched_sid>
+    <same_srcip />
+    <description>SOC-001: SSH brute force likely succeeded - authentication success after repeated failures</description>
+    <group>authentication_success,sshd,bruteforce,</group>
+    <mitre>
+      <id>T1110.001</id>
+      <id>T1078</id>
+    </mitre>
+  </rule>
+
+  <!-- Suricata EVE JSON alerts: escalate high severity -->
+  <rule id="100110" level="10">
+    <if_sid>86601</if_sid>
+    <field name="data.alert.severity">1</field>
+    <description>SOC-002: Suricata HIGH severity alert - $(data.alert.signature)</description>
+    <group>suricata,ids,</group>
+  </rule>
+
+  <rule id="100111" level="7">
+    <if_sid>86601</if_sid>
+    <field name="data.alert.signature">SOC-LAB Nmap SYN Scan</field>
+    <description>SOC-002: Nmap SYN scan detected by Suricata from $(data.src_ip)</description>
+    <group>suricata,ids,recon,</group>
+    <mitre>
+      <id>T1046</id>
+    </mitre>
+  </rule>
+
+  <rule id="100112" level="8">
+    <if_sid>86601</if_sid>
+    <field name="data.alert.signature">SOC-LAB Suspicious HTTP User-Agent</field>
+    <description>SOC-003: Suspicious HTTP User-Agent observed - possible recon/tooling ($(data.src_ip))</description>
+    <group>suricata,ids,web,recon,</group>
+    <mitre>
+      <id>T1595</id>
+    </mitre>
+  </rule>
+
+  <rule id="100113" level="10">
+    <if_sid>86601</if_sid>
+    <field name="data.alert.signature">SOC-LAB Possible DNS Beaconing</field>
+    <description>SOC-004: Possible DNS beaconing pattern detected from $(data.src_ip)</description>
+    <group>suricata,ids,dns,command_and_control,</group>
+    <mitre>
+      <id>T1071.004</id>
+    </mitre>
+  </rule>
+
+  <!-- Unauthorized sudo -->
+  <rule id="100120" level="8">
+    <if_sid>5401</if_sid>
+    <match>user NOT in sudoers|incorrect password attempts</match>
+    <description>SOC-005: Unauthorized sudo attempt detected</description>
+    <group>privilege_escalation,sudo,</group>
+    <mitre>
+      <id>T1548.003</id>
+    </mitre>
+  </rule>
+
+  <rule id="100121" level="10" frequency="3" timeframe="120">
+    <if_matched_sid>100120</if_matched_sid>
+    <same_user />
+    <description>SOC-005: Repeated unauthorized sudo attempts by same user</description>
+    <group>privilege_escalation,sudo,</group>
+    <mitre>
+      <id>T1548.003</id>
+    </mitre>
+  </rule>
+
+  <!-- Critical file integrity monitoring -->
+  <rule id="100130" level="12">
+    <if_sid>550</if_sid>
+    <field name="file">/etc/passwd|/etc/shadow|/etc/ssh/sshd_config|/etc/sudoers</field>
+    <description>SOC-006: Critical system file modified - $(file)</description>
+    <group>syscheck,fim,persistence,</group>
+    <mitre>
+      <id>T1098</id>
+      <id>T1547</id>
+    </mitre>
+  </rule>
+
+  <!-- New user created -->
+  <rule id="100140" level="10">
+    <if_sid>5902</if_sid>
+    <description>SOC-007: New user account created on monitored system</description>
+    <group>account_creation,persistence,</group>
+    <mitre>
+      <id>T1136.001</id>
+    </mitre>
+  </rule>
+
+  <!-- Suspicious shell spawned after web/service context (example correlation placeholder) -->
+  <rule id="100150" level="12">
+    <if_sid>80700</if_sid>
+    <field name="audit.command">/bin/bash|/bin/sh|nc|ncat|python -c</field>
+    <description>SOC-008: Suspicious command execution observed via auditd</description>
+    <group>audit,execution,</group>
+    <mitre>
+      <id>T1059</id>
+    </mitre>
+  </rule>
+
+</group>

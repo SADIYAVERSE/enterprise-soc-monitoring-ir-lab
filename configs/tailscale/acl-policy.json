@@ -1,0 +1,37 @@
+{
+  "tagOwners": {
+    "tag:soc-admin": ["autogroup:admin"],
+    "tag:soc-server": ["autogroup:admin"]
+  },
+  "acls": [
+    {
+      "action": "accept",
+      "src": ["tag:soc-admin"],
+      "dst": [
+        "tag:soc-server:22",
+        "tag:soc-server:443",
+        "tag:soc-server:8006",
+        "tag:soc-server:55000"
+      ]
+    },
+    {
+      "action": "accept",
+      "src": ["tag:soc-admin"],
+      "dst": ["10.10.10.10:8006", "10.10.20.10:443", "10.10.20.20:443", "10.10.20.30:443"]
+    }
+  ],
+  "ssh": [
+    {
+      "action": "accept",
+      "src": ["tag:soc-admin"],
+      "dst": ["tag:soc-server"],
+      "users": ["socadmin"]
+    }
+  ],
+  "tests": [
+    {
+      "src": "tag:soc-admin",
+      "accept": ["10.10.20.10:443", "10.10.10.10:8006"]
+    }
+  ]
+}

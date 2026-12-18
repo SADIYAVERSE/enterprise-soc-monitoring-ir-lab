@@ -1,0 +1,10 @@
+Feb 10 10:15:01 endpoint01 sshd[2201]: Failed password for invalid user admin from 203.0.113.50 port 51122 ssh2
+Feb 10 10:15:08 endpoint01 sshd[2203]: Failed password for invalid user admin from 203.0.113.50 port 51124 ssh2
+Feb 10 10:15:15 endpoint01 sshd[2205]: Failed password for invalid user root from 203.0.113.50 port 51126 ssh2
+Feb 10 10:15:22 endpoint01 sshd[2207]: Failed password for invalid user test from 203.0.113.50 port 51128 ssh2
+Feb 10 10:15:30 endpoint01 sshd[2209]: Failed password for invalid user oracle from 203.0.113.50 port 51130 ssh2
+Feb 10 10:15:45 endpoint01 sshd[2211]: Accepted password for socadmin from 203.0.113.50 port 51140 ssh2
+Feb 10 10:15:45 endpoint01 sshd[2211]: pam_unix(sshd:session): session opened for user socadmin(uid=1000) by (uid=0)
+Feb 10 10:20:01 endpoint01 sudo:    socadmin : user NOT in sudoers ; TTY=pts/0 ; PWD=/home/socadmin ; USER=root ; COMMAND=/usr/bin/id
+Feb 10 10:20:15 endpoint01 sudo:    socadmin : user NOT in sudoers ; TTY=pts/0 ; PWD=/home/socadmin ; USER=root ; COMMAND=/bin/cat /etc/shadow
+Feb 10 10:20:30 endpoint01 sudo:    socadmin : user NOT in sudoers ; TTY=pts/0 ; PWD=/home/socadmin ; USER=root ; COMMAND=/usr/bin/apt update

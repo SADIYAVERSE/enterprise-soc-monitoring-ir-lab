@@ -1,0 +1,31 @@
+# Enterprise SOC Monitoring and Incident Response Lab
+# Suricata local rules - /var/lib/suricata/rules/local.rules
+# Author: SADIYAVERSE
+# SID range: 1000001-1000099 (local lab)
+
+# SOC-002: Reconnaissance - Nmap SYN scan
+alert tcp any any -> $HOME_NET any (msg:"SOC-LAB Nmap SYN Scan"; flags:S; threshold:type both, track by_src, count 20, seconds 10; classtype:attempted-recon; sid:1000001; rev:1; metadata:scenario SOC-002, mitre_tactic discovery, mitre_technique T1046;)
+
+# SOC-002b: Nmap NULL scan
+alert tcp any any -> $HOME_NET any (msg:"SOC-LAB Nmap NULL Scan"; flags:0; threshold:type both, track by_src, count 10, seconds 10; classtype:attempted-recon; sid:1000002; rev:1; metadata:scenario SOC-002, mitre_tactic discovery, mitre_technique T1046;)
+
+# SOC-003: Suspicious HTTP User-Agent (sqlmap)
+alert http any any -> $HOME_NET $HTTP_PORTS (msg:"SOC-LAB Suspicious HTTP User-Agent sqlmap"; flow:established,to_server; http.user_agent; content:"sqlmap"; nocase; classtype:web-application-attack; sid:1000003; rev:1; metadata:scenario SOC-003, mitre_tactic initial_access, mitre_technique T1190;)
+
+# SOC-003b: Suspicious HTTP User-Agent (nikto/scanner)
+alert http any any -> $HOME_NET $HTTP_PORTS (msg:"SOC-LAB Suspicious HTTP User-Agent scanner"; flow:established,to_server; http.user_agent; pcre:"/(nikto|nmap|masscan|dirbuster|gobuster)/i"; classtype:web-application-attack; sid:1000004; rev:1; metadata:scenario SOC-003, mitre_tactic reconnaissance, mitre_technique T1595;)
+
+# SOC-003c: Suspicious curl upload/exploit probe
+alert http any any -> $HOME_NET $HTTP_PORTS (msg:"SOC-LAB Suspicious curl probing"; flow:established,to_server; http.user_agent; content:"curl/"; nocase; http.uri; content:"/etc/passwd"; nocase; classtype:web-application-attack; sid:1000005; rev:1; metadata:scenario SOC-003, mitre_tactic discovery, mitre_technique T1083;)
+
+# SOC-004: DNS beaconing-like repeated queries to same domain (lab heuristic)
+alert dns any any -> any 53 (msg:"SOC-LAB Possible DNS Beaconing"; dns.query; content:"."; threshold:type both, track by_src, count 30, seconds 60; classtype:trojan-activity; sid:1000010; rev:1; metadata:scenario SOC-004, mitre_tactic command_and_control, mitre_technique T1071.004;)
+
+# SOC-002c: SSH brute force network indicator (many SYNs to SSH)
+alert tcp any any -> $HOME_NET $SSH_PORTS (msg:"SOC-LAB Possible SSH Brute Force Network Indicator"; flags:S; threshold:type both, track by_src, count 10, seconds 60; classtype:attempted-admin; sid:1000020; rev:1; metadata:scenario SOC-001, mitre_tactic credential_access, mitre_technique T1110;)
+
+# SOC-005: ICMP ping sweep (recon)
+alert icmp any any -> $HOME_NET any (msg:"SOC-LAB ICMP Ping Sweep"; itype:8; threshold:type both, track by_src, count 20, seconds 10; classtype:attempted-recon; sid:1000030; rev:1; metadata:scenario SOC-002, mitre_tactic discovery, mitre_technique T1018;)
+
+# SOC-006: Cleartext HTTP POST of password-like field (lab demo)
+alert http any any -> $HOME_NET $HTTP_PORTS (msg:"SOC-LAB Cleartext Password POST"; flow:established,to_server; http.method; content:"POST"; http.request_body; content:"password="; nocase; classtype:policy-violation; sid:1000040; rev:1; metadata:scenario SOC-006, mitre_tactic credential_access, mitre_technique T1040;)

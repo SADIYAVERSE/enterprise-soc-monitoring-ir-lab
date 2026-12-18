@@ -1,0 +1,48 @@
+# /etc/network/interfaces (example snippet for Proxmox VE)
+# Adapt to your physical NIC names. Do not copy blindly.
+
+auto lo
+iface lo inet loopback
+
+# Physical NIC
+auto eno1
+iface eno1 inet manual
+
+# vmbr0 - Management
+auto vmbr0
+iface vmbr0 inet static
+    address 10.10.10.10/24
+    gateway 10.10.10.1
+    bridge-ports eno1
+    bridge-stp off
+    bridge-fd 0
+    bridge-vlan-aware yes
+    bridge-vids 2-4094
+
+# vmbr1 - SOC network
+auto vmbr1
+iface vmbr1 inet manual
+    bridge-ports none
+    bridge-stp off
+    bridge-fd 0
+    bridge-vlan-aware yes
+    bridge-vids 2-4094
+
+# vmbr2 - Monitored network
+auto vmbr2
+iface vmbr2 inet manual
+    bridge-ports none
+    bridge-stp off
+    bridge-fd 0
+    bridge-vlan-aware yes
+    bridge-vids 2-4094
+
+# vmbr3 - SPAN/mirror (no IP)
+auto vmbr3
+iface vmbr3 inet manual
+    bridge-ports none
+    bridge-stp off
+    bridge-fd 0
+    bridge-vlan-aware yes
+    bridge-vids 2-4094
+    # Mirror source/target configured via tap/bridge mirroring or OVS as needed

@@ -1,0 +1,4 @@
+02/10/2026-10:25:01.123456  [**] [1:1000001:1] SOC-LAB Nmap SYN Scan [**] [Classification: Attempted Information Leak] [Priority: 2] {TCP} 203.0.113.50:45678 -> 10.10.30.10:22
+02/10/2026-10:25:01.223456  [**] [1:1000001:1] SOC-LAB Nmap SYN Scan [**] [Classification: Attempted Information Leak] [Priority: 2] {TCP} 203.0.113.50:45679 -> 10.10.30.10:80
+02/10/2026-10:30:12.000001  [**] [1:1000003:1] SOC-LAB Suspicious HTTP User-Agent sqlmap [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 203.0.113.50:50100 -> 10.10.30.10:80
+02/10/2026-10:35:00.555555  [**] [1:1000010:1] SOC-LAB Possible DNS Beaconing [**] [Classification: A Network Trojan was Detected] [Priority: 1] {UDP} 10.10.30.10:53012 -> 10.10.10.1:53

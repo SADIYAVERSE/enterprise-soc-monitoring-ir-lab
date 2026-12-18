@@ -1,0 +1,39 @@
+#cloud-config
+# Ubuntu Server SOC lab baseline (cloud-init example)
+# Replace placeholder values before use. Do not commit real secrets.
+
+hostname: endpoint01
+manage_etc_hosts: true
+timezone: UTC
+
+users:
+  - name: socadmin
+    groups: [adm, sudo]
+    shell: /bin/bash
+    sudo: ["ALL=(ALL) NOPASSWD:ALL"]
+    ssh_authorized_keys:
+      - "ssh-ed25519 AAAA_REPLACE_WITH_YOUR_PUBLIC_KEY socadmin@lab"
+
+package_update: true
+package_upgrade: true
+packages:
+  - auditd
+  - audispd-plugins
+  - chrony
+  - ufw
+  - fail2ban
+  - curl
+  - jq
+  - net-tools
+
+runcmd:
+  - [ufw, default, deny, incoming]
+  - [ufw, default, allow, outgoing]
+  - [ufw, allow, 22/tcp]
+  - [ufw, --force, enable]
+  - [systemctl, enable, --now, chrony]
+  - [systemctl, enable, --now, auditd]
+  - [systemctl, enable, --now, fail2ban]
+  - [bash, -c, "sed -i 's/^#\\?PasswordAuthentication.*/PasswordAuthentication no/' /etc/ssh/sshd_config"]
+  - [bash, -c, "sed -i 's/^#\\?PermitRootLogin.*/PermitRootLogin no/' /etc/ssh/sshd_config"]
+  - [systemctl, reload, ssh]
