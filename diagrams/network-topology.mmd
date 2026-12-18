@@ -1,0 +1,32 @@
+flowchart TB
+    INTERNET((Internet))
+    ADMIN[Admin Laptop\nPuTTY + Browser\nTailscale]
+
+    subgraph PVE[Proxmox VE Host 10.10.10.10]
+        subgraph VMBR0[vmbr0 Management 10.10.10.0/24]
+            PFS[pfSensor\n10.10.10.1]
+        end
+        subgraph VMBR1[vmbr1 SOC 10.10.20.0/24]
+            WZ[Wazuh All-in-One\n10.10.20.10]
+            MISP[MISP\n10.10.20.20]
+            IRIS[DFIR-IRIS\n10.10.20.30]
+            SURM[Suricata Mgmt\n10.10.20.40]
+        end
+        subgraph VMBR2[vmbr2 Monitored 10.10.30.0/24]
+            EP1[Ubuntu Endpoint\n10.10.30.10]
+        end
+        subgraph VMBR3[vmbr3 SPAN Mirror]
+            SURS[Suricata Sensor NIC\nno IP]
+        end
+    end
+
+    INTERNET <--> PFS
+    PFS --- VMBR2
+    PFS -. mirrored traffic .-> VMBR3
+    VMBR3 --- SURS
+    ADMIN -. Tailscale .-> PVE
+    EP1 -->|Wazuh agent 1514| WZ
+    SURM -->|EVE JSON| WZ
+    PFS -->|syslog 514| WZ
+    WZ -->|IOC lookup| MISP
+    WZ -->|Case API| IRIS

@@ -1,0 +1,22 @@
+sequenceDiagram
+    participant Attacker as Test Attacker
+    participant Endpoint as Ubuntu Endpoint
+    participant pfSensor as pfSensor
+    participant Suricata as Suricata IDS
+    participant Wazuh as Wazuh SIEM
+    participant MISP as MISP
+    participant IRIS as DFIR-IRIS
+    participant Analyst as SOC Analyst
+
+    Attacker->>Endpoint: SSH brute force / scan / web probe
+    Endpoint->>Wazuh: Auth & audit logs (agent 1514/TCP)
+    pfSensor->>Suricata: Mirrored packets (SPAN)
+    Suricata->>Wazuh: EVE JSON alerts
+    pfSensor->>Wazuh: Syslog (514/UDP)
+    Wazuh->>Wazuh: Decode + correlate + custom rules
+    Wazuh-->>Analyst: Alert (dashboard/email/webhook)
+    Analyst->>MISP: Enrich IOC (IP/domain/hash)
+    MISP-->>Analyst: Threat context
+    Analyst->>IRIS: Create case / attach evidence
+    Analyst->>Endpoint: Contain & remediate (SSH)
+    IRIS-->>Analyst: Timeline, tasks, closure

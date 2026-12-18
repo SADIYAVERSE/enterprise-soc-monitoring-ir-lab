@@ -1,0 +1,56 @@
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Secrets and credentials (NEVER commit)
+.env
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+*.secret
+*.token
+credentials*.json
+secrets*.yml
+secrets*.yaml
+**/api_keys.txt
+
+# Local runtime / large artifacts
+*.iso
+*.img
+*.qcow2
+*.vmdk
+*.ova
+*.ovf
+*.log.gz
+*.pcap
+*.pcapng
+/backups/
+/tmp/
+/local-data/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Node
+node_modules/
+
+# Terraform/state (if added later)
+*.tfstate
+*.tfstate.*
+.terraform/
+
+# Proxmox / deployment exports
+*.dump
+*.lzo
+*.zst
