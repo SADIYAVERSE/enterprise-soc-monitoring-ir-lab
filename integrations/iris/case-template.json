@@ -1,0 +1,17 @@
+{
+  "case_name": "SOC-001 SSH Brute Force - endpoint01",
+  "case_description": "Wazuh detected multiple SSH authentication failures followed by a successful login from the same source IP. Investigation required to confirm compromise.",
+  "case_soc_id": "SOC-2026-0001",
+  "case_customer": 1,
+  "case_classification_id": 1,
+  "severity_id": 4,
+  "custom_attributes": {
+    "scenario_id": "SOC-001",
+    "source_ip": "203.0.113.50",
+    "destination_ip": "10.10.30.10",
+    "destination_host": "endpoint01.soc.lab.local",
+    "detection_rule": "Wazuh 100102",
+    "mitre_technique": "T1110.001",
+    "status": "Open"
+  }
+}
