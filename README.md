@@ -1,150 +1,166 @@
-# Enterprise SOC Monitoring and Incident Response Lab
+# Enterprise SOC Monitoring & Incident Response Lab
 
-An original, modular Security Operations Center (SOC) lab designed and documented by **SADIYAVERSE**. The project demonstrates an end-to-end blue-team workflow: endpoint/network telemetry, SIEM detection, IDS alerting, IOC enrichment, threat intelligence, incident case management, and structured incident response.
+A modular, portfolio-ready Security Operations Center (SOC) lab project by **SADIYAVERSE** — designed to demonstrate real blue-team engineering: architecture, detection logic, telemetry pipelines, threat-intel enrichment, and incident-response workflows.
 
-> **Status:** Design, configuration, detection logic, simulated telemetry, and validation scripts are **completed in this repository**. Live multi-VM deployment is **pending** on an external Proxmox server (intentionally not deployed on a personal laptop due to resource constraints).
+> **Project status (honest):** The **design, configurations, detection rules, scripts, playbooks, simulated telemetry, and technical documentation** in this repository are completed and validated locally. **Live infrastructure deployment and real-world integration evidence** are intentionally pending (to be performed on a dedicated external lab server).
 
 ---
 
-## Objectives
-- Build a realistic, enterprise-style SOC architecture (small but meaningful).
-- Show telemetry flow from endpoints/network sensors into Wazuh and Suricata.
-- Detect, triage, investigate, and document incidents using repeatable playbooks.
-- Integrate threat intelligence (MISP, VirusTotal, AbuseIPDB, AlienVault OTX) and case management (DFIR-IRIS).
-- Keep the design modular so new tools can be added later without rebuilding.
+## What this project delivers
 
-## Technology stack
-
-| Layer | Technology | Role |
+| Deliverable | Status | Evidence in repo |
 |---|---|---|
-| Virtualization | **Proxmox VE** | Hosts SOC VMs, bridges, snapshots |
-| Server OS | **Ubuntu Server 22.04 LTS** (or chosen LTS) | Base OS for SOC services/endpoints |
-| SIEM / XDR | **Wazuh** | Log collection, correlation, rules, alerting, FIM, agent management |
-| Endpoint telemetry | **Wazuh Agent (Linux/Windows)**, **Sysmon (Windows, recommended)**, **Auditd (Linux)** | Collect auth/system/process telemetry |
-| Network IDS | **Suricata** | Signature-based detection, EVE JSON alerts/metadata |
-| Network sensor/firewall | **pfSensor (name per training; exact product to confirm)** | Segmentation, syslog export, traffic mirroring to Suricata |
-| Remote access | **Tailscale** | Secure admin access (no public management exposure) |
-| Threat intel / IOC | **MISP**, **VirusTotal**, **AbuseIPDB**, **AlienVault OTX** | IOC storage/enrichment/reputation |
-| Incident management | **DFIR-IRIS** | Cases, tasks, evidence, timeline |
-| Administration | **SSH / PuTTY / Windows OpenSSH**, **Git/GitHub CLI** | Secure admin and version control |
+| SOC architecture & segmented network design | Completed | `ARCHITECTURE.md`, `NETWORK_DESIGN.md`, `PORTS_AND_NETWORK.md`, `diagrams/` |
+| Proxmox VM/bridge/resource planning | Completed (design) | `RESOURCE_PLANNING.md`, `configs/proxmox/` |
+| Wazuh SIEM config + custom detection rules | Completed | `configs/wazuh/`, `WAZUH_DETECTION_RULES.md` |
+| Suricata IDS config + custom rules | Completed | `configs/suricata/`, `SURICATA_RULES.md` |
+| Endpoint telemetry design (Linux auditd + Windows Sysmon/Agent) | Completed (design/config) | `configs/ubuntu/`, `REQUIREMENTS.md`, `CONFIGURATION.md` |
+| Threat-intel & IOC workflow (MISP/VT/AbuseIPDB/OTX) | Completed (scripts/docs) | `THREAT_INTELLIGENCE.md`, `integrations/` |
+| DFIR-IRIS case-management integration | Completed (script/template) | `integrations/iris/` |
+| Incident response playbooks | Completed | `playbooks/`, `INCIDENT_RESPONSE.md` |
+| Simulated telemetry for analyst practice | Completed | `logs/` |
+| Validation scripts (structure/syntax/secret scan) | Completed | `tests/`, `scripts/scan-secrets.sh` |
+| Live deployment & real alert evidence | Pending | `PROJECT_SCOPE.md`, `TESTING.md` |
 
-> **pfSensor note:** The instructor listed "pfSensor". This repo does **not** assume it is pfSense. The role is documented modularly (firewall/sensor/syslog/mirror). Confirm the exact product/spelling with the instructor; pfSense CE/Plus is a possible candidate for the same role.
-
-## Architecture overview
+## Architecture (high level)
 
 ```mermaid
 flowchart LR
-    subgraph Internet
-        EXT[External Attacker / Test Traffic]
-        ADMIN[Remote Analyst]
+    subgraph Internet["External"]
+        EXT["Test Traffic / Attacker"]
+        ADMIN["Admin Workstation<br/>SSH + Browser + Tailscale"]
     end
-    subgraph Proxmox[Proxmox VE Host - External Lab Server]
-        subgraph MGMT[Management 10.10.10.0/24]
-            PVE[Proxmox VE]
-            PFS[pfSensor / Firewall]
+
+    subgraph Proxmox["Proxmox VE Host (Dedicated External Server)"]
+        subgraph MGMT["Management 10.10.10.0/24"]
+            PVE["Proxmox VE"]
+            PFS["pfSensor / Firewall<br/>(role; product to confirm)"]
         end
-        subgraph SOC[SOC 10.10.20.0/24]
-            WZ[Wazuh Manager/Indexer/Dashboard]
-            IRIS[DFIR-IRIS]
-            MISP[MISP]
+
+        subgraph SOC["SOC Network 10.10.20.0/24"]
+            WZ["Wazuh SIEM<br/>Manager + Indexer + Dashboard"]
+            IRIS["DFIR-IRIS<br/>Case Management"]
+            MISP["MISP<br/>Threat Intelligence"]
+            SURM["Suricata Sensor<br/>Mgmt NIC"]
         end
-        subgraph MON[Monitored 10.10.30.0/24]
-            LNX[Ubuntu Endpoint\nWazuh Agent + Auditd]
-            WIN[Windows Endpoint (optional)\nWazuh Agent + Sysmon]
+
+        subgraph MON["Monitored Network 10.10.30.0/24"]
+            LNX["Ubuntu Endpoint<br/>Wazuh Agent + Auditd"]
+            WIN["Windows Endpoint (optional)<br/>Wazuh Agent + Sysmon"]
         end
-        subgraph SENSOR[Sensor SPAN]
-            SUR[Suricata IDS Sensor]
+
+        subgraph SPAN["Mirror / SPAN"]
+            SURS["Suricata Sensor NIC<br/>No IP (promiscuous)"]
         end
     end
-    ADMIN -->|Tailscale VPN| PVE
-    ADMIN -->|SSH/PuTTY| WZ
+
+    ADMIN -. "Tailscale" .-> PVE
+    ADMIN -->|"SSH / PuTTY"| WZ
     EXT --> PFS
-    PFS -->|Mirrored Traffic| SUR
-    PFS -->|Syslog| WZ
-    SUR -->|EVE JSON| WZ
-    LNX -->|Wazuh Agent 1514/TCP| WZ
-    WIN -->|Wazuh Agent 1514/TCP| WZ
-    WZ -->|IOC lookup| MISP
-    WZ -->|Enrichment scripts| VT[VirusTotal/AbuseIPDB/OTX]
-    WZ -->|Case creation| IRIS
+    PFS -. "Mirrored traffic" .-> SURS
+    PFS -->|"Syslog 514/UDP"| WZ
+    SURM -->|"EVE JSON"| WZ
+    LNX -->|"Agent 1514/TCP"| WZ
+    WIN -->|"Agent 1514/TCP"| WZ
+    WZ -->|"IOC lookup"| MISP
+    WZ -->|"Case creation"| IRIS
 ```
 
-See [ARCHITECTURE.md](ARCHITECTURE.md), [NETWORK_DESIGN.md](NETWORK_DESIGN.md), [PORTS_AND_NETWORK.md](PORTS_AND_NETWORK.md).
+## Technology stack
 
-## SOC workflow (end-to-end)
-1. Endpoint generates logs (auth, Sysmon, auditd, FIM).
-2. Wazuh agent collects and sends to Wazuh manager.
-3. Suricata inspects mirrored traffic and writes EVE JSON.
-4. Wazuh ingests/correlates logs and raises alerts.
-5. Analyst triages alert (severity, asset, context).
-6. IOC enrichment: MISP + VirusTotal + AbuseIPDB + AlienVault OTX.
-7. Case created/updated in DFIR-IRIS.
-8. Containment/eradication/recovery per playbook.
-9. Evidence/timeline documented; case closed.
-
-## Hardware requirements (summary)
-
-| Environment | Spec | Use |
+| Layer | Technology | Purpose |
 |---|---|---|
-| Dedicated SOC server (minimum) | 8-core CPU, **36 GB RAM min (instructor)**, 500 GB SSD | Core lab (Wazuh+Suricata+pfSensor+endpoint) |
-| Dedicated SOC server (recommended) | 8-12 cores, **64 GB RAM**, 1 TB NVMe | Full lab (+MISP+IRIS+Windows endpoint) |
-| Author laptop (dev only) | Dell Latitude 7320, i5-1145G7, 16 GB RAM, 256 GB SSD, Win11 Pro | Docs/scripts/configs/light validation/SSH admin only |
+| Virtualization | Proxmox VE | Host SOC VMs, bridges, snapshots |
+| OS | Ubuntu Server LTS | SOC services and Linux endpoints |
+| SIEM / XDR | Wazuh | Log ingestion, correlation, rules, FIM, alerting |
+| Endpoint telemetry | Wazuh Agent (Linux/Windows), Auditd, Sysmon | Auth/system/process visibility |
+| Network IDS | Suricata | Signature detection + EVE JSON telemetry |
+| Network sensor/firewall | pfSensor (name per training; exact product to confirm) | Segmentation, syslog, traffic mirror |
+| Threat intelligence | MISP, VirusTotal, AbuseIPDB, AlienVault OTX | IOC storage, reputation, enrichment |
+| Incident management | DFIR-IRIS | Cases, tasks, evidence, timeline |
+| Secure access | SSH / PuTTY / OpenSSH, Tailscale | Administration without public exposure |
+| Automation | Python, Bash, PowerShell | Validation, enrichment, case creation, checks |
 
-Details: [REQUIREMENTS.md](REQUIREMENTS.md), [RESOURCE_PLANNING.md](RESOURCE_PLANNING.md).
+> **pfSensor note:** The name "pfSensor" is used as provided in training. The exact product/spelling should be confirmed with the instructor. The project documents the role modularly (sensor/firewall + syslog + mirror) so pfSense or another compatible component can be used.
 
-## Software requirements (summary)
-- **Mandatory:** Proxmox VE, Ubuntu Server LTS, Wazuh, Suricata, Wazuh Linux agent, sensor/firewall role, SSH, Git/GitHub CLI, NTP.
-- **Recommended:** Wazuh Windows agent, Sysmon, Auditd, MISP, DFIR-IRIS, Tailscale, Python3+venv, Docker (for IRIS), curl/jq, backups, TLS.
-- **Optional:** VirusTotal/AbuseIPDB/OTX API lookups, YARA, Nmap (authorized tests), Sigma, OpenVAS/Nessus, Atomic Red Team.
+## SOC workflow (designed end-to-end)
+1. Endpoint logs are generated (Windows Event/Sysmon, Linux auth/auditd/FIM).
+2. Wazuh agents collect and forward telemetry to Wazuh Manager.
+3. pfSensor mirrors network traffic to Suricata.
+4. Suricata emits EVE JSON alerts; Wazuh ingests and correlates events.
+5. Analyst triages alert severity and scope.
+6. IOCs are enriched via MISP / VirusTotal / AbuseIPDB / OTX (scripts provided).
+7. A case is created in DFIR-IRIS with evidence and timeline.
+8. Response follows playbooks (contain, eradicate, recover, verify, close).
 
-## Deployment overview
-- Develop on laptop (this repo). Deploy on **external Proxmox server**.
-- Staged: Proxmox/bridges -> pfSensor -> Wazuh -> Suricata -> endpoints/agents -> MISP/IRIS -> integrations -> validation.
-- See [INSTALLATION.md](INSTALLATION.md), [DEPLOYMENT.md](DEPLOYMENT.md), [PREREQUISITES.md](PREREQUISITES.md).
+## Detection coverage (implemented in repo)
 
-## Repository structure (key)
+| ID | Scenario | Source | Detection |
+|---|---|---|---|
+| SOC-001 | SSH brute force / success-after-failures | auth.log + Wazuh | Local rules 100100-100102 |
+| SOC-002 | Nmap/reconnaissance scan | Suricata EVE + Wazuh | SID 1000001/1000002/1000030, rule 100111 |
+| SOC-003 | Suspicious web user-agent/probe | Suricata HTTP | SID 1000003-1000005, rule 100112 |
+| SOC-004 | DNS beaconing pattern (heuristic) | Suricata DNS | SID 1000010, rule 100113 |
+| SOC-005 | Unauthorized sudo / privilege escalation | auth.log + Wazuh | Rules 100120-100121 |
+| SOC-006 | Critical file integrity change | Wazuh FIM | Rule 100130 |
+| SOC-007 | IOC enrichment & case creation | MISP/VT/AbuseIPDB/OTX + IRIS | Integration scripts/templates |
+
+## Repository structure
 
 ```text
 .
-├── README.md / PROJECT_OVERVIEW.md / PROJECT_SCOPE.md
-├── REQUIREMENTS.md / PREREQUISITES.md / RESOURCE_PLANNING.md
+├── README.md
 ├── ARCHITECTURE.md / NETWORK_DESIGN.md / PORTS_AND_NETWORK.md
+├── REQUIREMENTS.md / PREREQUISITES.md / RESOURCE_PLANNING.md / COST_ESTIMATION.md
 ├── INSTALLATION.md / DEPLOYMENT.md / CONFIGURATION.md
 ├── WAZUH_DETECTION_RULES.md / SURICATA_RULES.md
 ├── INCIDENT_RESPONSE.md / THREAT_INTELLIGENCE.md
-├── TESTING.md / TROUBLESHOOTING.md / SECURITY.md / COST_ESTIMATION.md
-├── configs/ (proxmox, ubuntu, pfsensor, suricata, wazuh, tailscale)
-├── integrations/ (misp, iris, virustotal, abuseipdb, otx)
-├── playbooks/  scripts/  logs/  diagrams/  tests/  docs/
+├── TESTING.md / SECURITY.md / TROUBLESHOOTING.md / PROJECT_SCOPE.md
+├── configs/          # Proxmox, Ubuntu, pfSensor, Suricata, Wazuh, Tailscale
+├── integrations/     # MISP, IRIS, VirusTotal, AbuseIPDB, OTX scripts
+├── playbooks/        # IR playbooks
+├── scripts/          # Validation, secret scan, deploy checklist, simulation
+├── logs/             # Simulated telemetry samples
+├── diagrams/         # Mermaid diagrams
+└── tests/            # Local validation scripts
 ```
 
-## Documentation navigation
-- Planning: [REQUIREMENTS.md](REQUIREMENTS.md) | [PREREQUISITES.md](PREREQUISITES.md) | [RESOURCE_PLANNING.md](RESOURCE_PLANNING.md) | [COST_ESTIMATION.md](COST_ESTIMATION.md)
-- Design: [ARCHITECTURE.md](ARCHITECTURE.md) | [NETWORK_DESIGN.md](NETWORK_DESIGN.md) | [PORTS_AND_NETWORK.md](PORTS_AND_NETWORK.md) | [PROJECT_SCOPE.md](PROJECT_SCOPE.md)
-- Build/Run: [INSTALLATION.md](INSTALLATION.md) | [DEPLOYMENT.md](DEPLOYMENT.md) | [CONFIGURATION.md](CONFIGURATION.md)
-- SOC Ops: [WAZUH_DETECTION_RULES.md](WAZUH_DETECTION_RULES.md) | [SURICATA_RULES.md](SURICATA_RULES.md) | [THREAT_INTELLIGENCE.md](THREAT_INTELLIGENCE.md) | [INCIDENT_RESPONSE.md](INCIDENT_RESPONSE.md)
-- Quality: [TESTING.md](TESTING.md) | [SECURITY.md](SECURITY.md) | [TROUBLESHOOTING.md](TROUBLESHOOTING.md)
+## Documentation map
+- **Plan:** [REQUIREMENTS.md](REQUIREMENTS.md) · [PREREQUISITES.md](PREREQUISITES.md) · [RESOURCE_PLANNING.md](RESOURCE_PLANNING.md) · [COST_ESTIMATION.md](COST_ESTIMATION.md)
+- **Design:** [ARCHITECTURE.md](ARCHITECTURE.md) · [NETWORK_DESIGN.md](NETWORK_DESIGN.md) · [PORTS_AND_NETWORK.md](PORTS_AND_NETWORK.md) · [PROJECT_SCOPE.md](PROJECT_SCOPE.md)
+- **Build:** [INSTALLATION.md](INSTALLATION.md) · [DEPLOYMENT.md](DEPLOYMENT.md) · [CONFIGURATION.md](CONFIGURATION.md)
+- **Operate:** [WAZUH_DETECTION_RULES.md](WAZUH_DETECTION_RULES.md) · [SURICATA_RULES.md](SURICATA_RULES.md) · [THREAT_INTELLIGENCE.md](THREAT_INTELLIGENCE.md) · [INCIDENT_RESPONSE.md](INCIDENT_RESPONSE.md)
+- **Validate:** [TESTING.md](TESTING.md) · [SECURITY.md](SECURITY.md) · [TROUBLESHOOTING.md](TROUBLESHOOTING.md)
 
-## Project status (honest)
-- **Configured/documented in repo:** architecture, network/port plans, Wazuh/Suricata rules & configs, playbooks, TI/IR integration scripts, simulated logs, validation scripts.
-- **Simulated (not live):** alert samples/logs, IOC lookup flows (scripts syntax-checked; live API calls pending keys/services).
-- **Pending live deployment/verification:** Proxmox VM rollout, real agent enrollment, real Suricata mirror traffic, real MISP/IRIS/API integrations, end-to-end tested evidence.
+## Hardware & deployment note
+- The full SOC stack is intended for a **dedicated external server** running Proxmox (see `REQUIREMENTS.md` for general sizing and the instructor-stated RAM guidance).
+- This repository is intentionally lightweight: docs, configs, scripts, and simulated logs only. No VM images, containers, or full SOC stack are deployed from this workspace.
+
+## Local validation (completed)
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\tests\validate-repo.ps1
+```
+
+```bash
+bash tests/validate-repo.sh
+```
+
+Checks include required files, XML/JSON parsing, Python script compilation, shell syntax, and a basic secret scan.
+
+## Safety & ethics
+- No credentials, API keys, or private data in this repo (`.env.example` placeholders only).
+- Offensive/scan commands are for **isolated, authorized lab use only**.
+- See [SECURITY.md](SECURITY.md).
 
 ## Limitations
-- No live production traffic; logs are simulated.
-- pfSensor product name/spelling must be confirmed with instructor.
-- IRIS/MISP/VT/AbuseIPDB/OTX live integrations require deployed services/API keys.
-- Full stack not runnable on 16 GB laptop.
+- Live deployment and real integration evidence are pending (external server required).
+- Simulated logs demonstrate detection logic but are not live production telemetry.
+- External TI lookups require API keys and respect service terms/rate limits.
+- pfSensor product name/spelling requires instructor confirmation.
 
-## Future improvements
-- Confirm pfSensor exact product and finalize config.
-- Add Windows endpoint + Sysmon + Wazuh agent.
-- Add Zeek for richer network metadata.
-- Add Sigma mapping / Atomic Red Team validation.
-- Add CI checks and live deployment evidence/screenshots.
-
-## Security & ethics
-No real credentials/API keys/private data. `.env.example` has placeholders only. Offensive tests only in isolated, authorized lab. See [SECURITY.md](SECURITY.md).
+## Author
+**SADIYAVERSE** — Cybersecurity / SOC portfolio project.
 
 ## License
 [MIT](LICENSE)

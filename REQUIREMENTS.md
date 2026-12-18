@@ -1,7 +1,7 @@
 # Requirements (Hardware, Software, Editions & Licensing)
 
-> **Purpose:** Define what is needed to run the full Enterprise SOC Monitoring and Incident Response Lab on a **dedicated Proxmox server**, and what can be done on the author's **development laptop**.  
-> **Rule:** No full SOC stack runs on the laptop. Official sources are referenced; items that need confirmation are marked **[CONFIRM]**.
+> **Purpose:** Define what is needed to run the full Enterprise SOC Monitoring and Incident Response Lab on a **dedicated Proxmox server**.  
+> **Rule:** The full SOC stack is not intended to run on a personal workstation. Official sources are referenced; items that need confirmation are marked **[CONFIRM]**.
 
 ## 1. Dedicated SOC server (primary lab host)
 
@@ -34,33 +34,9 @@
 | Power/UPS | Standard | UPS recommended | Prevents corruption during outages |
 | Virtualization support | VT-x/AMD-V required | VT-x/AMD-V + IOMMU | Required for Proxmox/KVM |
 
-## 2. Development laptop (author's machine)
+## 2. Development workstation (documentation & admin only)
 
-### 2.1 Current laptop specifications (separate from server)
-- **Model:** Dell Latitude 7320
-- **CPU:** Intel Core i5-1145G7
-- **RAM:** 16 GB
-- **Storage:** 256 GB SSD
-- **Graphics:** Intel Iris Xe
-- **OS:** Windows 11 Pro
-
-### 2.2 What can realistically be done on this laptop
-**Suitable (primary use):**
-- Project documentation (Markdown), diagrams, planning
-- Git/GitHub operations and GitHub CLI
-- Configuration/script development (YAML/XML/JSON/Python/Bash/PowerShell)
-- Sample log analysis and rule authoring
-- Lightweight local validation (syntax checks, secret scans, Python compile)
-- Remote SSH administration (PuTTY / Windows OpenSSH) to the external lab
-- Tailscale admin access to lab management interfaces
-- Browser access to Wazuh/MISP/IRIS dashboards hosted on the server
-
-**Not suitable (do not run simultaneously):**
-- Full Proxmox stack, multiple SOC VMs, Wazuh indexer+manager+dashboard under load
-- MISP + IRIS + Suricata + multiple endpoints at the same time
-- Large PCAP ingestion or heavy malware analysis VMs
-
-**Reason:** 16 GB RAM and 256 GB SSD are insufficient for a full multi-VM SOC stack with acceptable performance; the laptop is the development/admin workstation, not the lab host.
+An admin workstation is used for documentation, Git/GitHub, config/script development, lightweight validation, and remote SSH/Tailscale access to the external lab. The full SOC stack is **not** intended to run on the workstation; it runs on the dedicated Proxmox server.
 
 ## 3. Software & component requirements (by role)
 

@@ -53,9 +53,9 @@
 
 ## 5. Cost-optimized recommendation for this project
 
-- Use existing laptop for documentation/dev/admin ($0).
-- Use one refurbished server with 64 GB RAM + 1 TB SSD (~$500-$800 one-time).
-- Use free/open-source software stack ($0).
+- Use an existing admin workstation for documentation/dev/admin (no added hardware cost).
+- Use one refurbished server with 64 GB RAM + 1 TB SSD (~$500-$800 one-time) for the lab host.
+- Use the free/open-source software stack ($0).
 - Use free API tiers for limited IOC lookups (VirusTotal/AbuseIPDB/OTX) with manual/low-volume use.
 - Defer paid feeds/subscriptions until the lab is deployed and validated.
 

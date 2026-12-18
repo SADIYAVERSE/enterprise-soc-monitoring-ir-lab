@@ -6,11 +6,11 @@
 ## Purpose
 Original portfolio SOC lab demonstrating blue-team skills: architecture design, log collection, detection engineering, alert triage, IOC/threat intelligence enrichment, incident case management, and incident response.
 
-Built as a **documentation + configuration + simulation** project for a low-resource laptop, ready for live deployment on an external Proxmox server.
+Built as a **documentation + configuration + simulation** project that stays lightweight to develop, and is ready for live deployment on an external Proxmox server.
 
 ## Scope
 - **In scope:** Proxmox design, pfSensor (name to confirm) sensor/firewall role, Wazuh SIEM, Suricata IDS, Ubuntu/Windows endpoint telemetry design, Sysmon/auditd/log collection, Tailscale remote access, MISP + VirusTotal + AbuseIPDB + AlienVault OTX IOC workflow, DFIR-IRIS case management, SSH admin, playbooks, testing/validation docs.
-- **Out of scope (now):** live deployment on laptop, production HA, real 24/7 traffic, paid subscriptions, unverified claims.
+- **Out of scope (now):** live full-stack deployment from this workspace, production HA, real 24/7 traffic, paid subscriptions, unverified claims.
 
 ## Component status (honest)
 

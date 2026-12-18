@@ -3,7 +3,7 @@
 ## 1. Project objectives
 - Design and document an original, modular enterprise-style SOC lab.
 - Demonstrate log collection, detection, alert triage, IOC enrichment, case management, and incident response workflow.
-- Keep the project safe to develop on a 16 GB laptop using configs/docs/simulated logs.
+- Keep the project lightweight to develop (configs/docs/simulated logs) without deploying the full stack locally.
 - Prepare for live deployment on an external Proxmox server.
 
 ## 2. What this project demonstrates
@@ -33,7 +33,7 @@
 | AlienVault OTX | Yes (documented + script template) | API key required for live use |
 
 ## 4. Excluded / not currently implemented
-- Full live Proxmox deployment on author's laptop.
+- Full live Proxmox deployment from this documentation workspace.
 - Real malware samples/detonation.
 - Production HA cluster.
 - 24/7 real SOC operations.
@@ -47,12 +47,12 @@
 
 ## 6. Out-of-scope activities
 - Unauthorized scanning/testing.
-- Deploying on underpowered laptop.
+- Deploying the full SOC stack on an underpowered workstation.
 - Storing secrets in repo.
 - Claiming untested integrations as verified.
 
 ## 7. Limitations
-- Hardware: laptop (16 GB/256 GB) cannot host full stack.
+- Hardware: full stack requires a dedicated Proxmox server (see `REQUIREMENTS.md`).
 - Network: no live mirrored production traffic in this repo.
 - API: free tiers have rate/usage limits; no keys included.
 - pfSensor identity: requires instructor confirmation.

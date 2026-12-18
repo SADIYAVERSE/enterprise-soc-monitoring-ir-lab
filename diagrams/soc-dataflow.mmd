@@ -9,14 +9,14 @@ sequenceDiagram
     participant Analyst as SOC Analyst
 
     Attacker->>Endpoint: SSH brute force / scan / web probe
-    Endpoint->>Wazuh: Auth & audit logs (agent 1514/TCP)
+    Endpoint->>Wazuh: Auth and audit logs (agent 1514/TCP)
     pfSensor->>Suricata: Mirrored packets (SPAN)
     Suricata->>Wazuh: EVE JSON alerts
     pfSensor->>Wazuh: Syslog (514/UDP)
-    Wazuh->>Wazuh: Decode + correlate + custom rules
-    Wazuh-->>Analyst: Alert (dashboard/email/webhook)
+    Wazuh->>Wazuh: Decode, correlate, apply custom rules
+    Wazuh-->>Analyst: Alert (dashboard/API)
     Analyst->>MISP: Enrich IOC (IP/domain/hash)
     MISP-->>Analyst: Threat context
-    Analyst->>IRIS: Create case / attach evidence
-    Analyst->>Endpoint: Contain & remediate (SSH)
+    Analyst->>IRIS: Create case and attach evidence
+    Analyst->>Endpoint: Contain and remediate (SSH)
     IRIS-->>Analyst: Timeline, tasks, closure

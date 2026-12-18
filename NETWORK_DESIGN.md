@@ -100,37 +100,39 @@ Example (conceptual pfSense bridge/span): assign a dedicated interface as SPAN a
 
 ```mermaid
 flowchart TB
-    INTERNET((Internet))
-    ADMIN[Admin Laptop\nPuTTY + Browser\nTailscale]
+    INTERNET(("Internet"))
+    ADMIN["Admin Workstation<br/>PuTTY + Browser<br/>Tailscale"]
 
-    subgraph PVE[Proxmox VE Host 10.10.10.10]
-        subgraph VMBR0[vmbr0 - Management 10.10.10.0/24]
-            PFS[pfSensor\n10.10.10.1]
+    subgraph PVE["Proxmox VE Host 10.10.10.10"]
+        subgraph VMBR0["vmbr0 Management 10.10.10.0/24"]
+            PFS["pfSensor<br/>10.10.10.1"]
         end
-        subgraph VMBR1[vmbr1 - SOC 10.10.20.0/24]
-            WZ[Wazuh\n10.10.20.10]
-            MISP[MISP\n10.10.20.20]
-            IRIS[IRIS\n10.10.20.30]
-            SURM[Suricata Mgmt\n10.10.20.40]
+        subgraph VMBR1["vmbr1 SOC 10.10.20.0/24"]
+            WZ["Wazuh<br/>10.10.20.10"]
+            MISP["MISP<br/>10.10.20.20"]
+            IRIS["DFIR-IRIS<br/>10.10.20.30"]
+            SURM["Suricata Mgmt<br/>10.10.20.40"]
         end
-        subgraph VMBR2[vmbr2 - Monitored 10.10.30.0/24]
-            EP1[Ubuntu Endpoint\n10.10.30.10]
+        subgraph VMBR2["vmbr2 Monitored 10.10.30.0/24"]
+            EP1["Ubuntu Endpoint<br/>10.10.30.10"]
+            WIN["Windows Endpoint (optional)<br/>Wazuh Agent + Sysmon"]
         end
-        subgraph VMBR3[vmbr3 - SPAN Mirror]
-            SURS[Suricata Sensor NIC\nno IP]
+        subgraph VMBR3["vmbr3 SPAN Mirror"]
+            SURS["Suricata Sensor NIC<br/>no IP"]
         end
     end
 
     INTERNET <--> PFS
     PFS --- VMBR2
-    PFS -. mirrored traffic .-> VMBR3
+    PFS -. "Mirrored traffic" .-> VMBR3
     VMBR3 --- SURS
-    ADMIN -. Tailscale .-> PVE
-    EP1 -->|agent 1514| WZ
-    SURM -->|EVE JSON| WZ
-    PFS -->|syslog 514| WZ
-    WZ --> MISP
-    WZ --> IRIS
+    ADMIN -. "Tailscale" .-> PVE
+    EP1 -->|"Agent 1514/TCP"| WZ
+    WIN -->|"Agent 1514/TCP"| WZ
+    SURM -->|"EVE JSON"| WZ
+    PFS -->|"Syslog 514/UDP"| WZ
+    WZ -->|"IOC lookup"| MISP
+    WZ -->|"Case API"| IRIS
 ```
 
 ## 9. Validation checks

@@ -1,9 +1,9 @@
 # Testing & Validation
 
 ## Testing approach
-1. **Local static validation** (safe on laptop) - syntax/presence/secret scan.
-2. **Simulated log review** (safe) - sample logs demonstrate detections.
-3. **Live lab validation** (external Proxmox server only) - real triggers/integrations.
+1. **Local static validation** (completed) - syntax/presence/secret scan.
+2. **Simulated log review** (completed) - sample logs demonstrate detections.
+3. **Live lab validation** (pending, external Proxmox server only) - real triggers/integrations.
 
 ## 1. Local static validation (performed)
 

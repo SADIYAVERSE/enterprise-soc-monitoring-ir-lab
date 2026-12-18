@@ -25,24 +25,24 @@ Modular SOC lab on a single Proxmox VE host (external server). Each function is 
 
 ```mermaid
 flowchart TB
-    ADMIN[Analyst Workstation\nPuTTY/OpenSSH + Browser] -->|Tailscale| PVE[Proxmox VE]
-    subgraph LAB[Proxmox SOC Lab]
-      PFS[pfSensor/Firewall\n10.10.10.1]
-      WZ[Wazuh 10.10.20.10]
-      SUR[Suricata 10.10.20.40]
-      MISP[MISP 10.10.20.20]
-      IRIS[IRIS 10.10.20.30]
-      LNX[Ubuntu Endpoint 10.10.30.10\nAgent+Auditd]
-      WIN[Windows Endpoint 10.10.30.20\nAgent+Sysmon]
+    ADMIN["Admin Workstation<br/>PuTTY/OpenSSH + Browser"] -->|"Tailscale"| PVE["Proxmox VE"]
+    subgraph LAB["Proxmox SOC Lab"]
+      PFS["pfSensor/Firewall<br/>10.10.10.1"]
+      WZ["Wazuh<br/>10.10.20.10"]
+      SUR["Suricata<br/>10.10.20.40"]
+      MISP["MISP<br/>10.10.20.20"]
+      IRIS["DFIR-IRIS<br/>10.10.20.30"]
+      LNX["Ubuntu Endpoint 10.10.30.10<br/>Agent + Auditd"]
+      WIN["Windows Endpoint 10.10.30.20<br/>Agent + Sysmon"]
     end
-    PFS -->|Syslog 514/UDP| WZ
-    PFS -->|SPAN mirror| SUR
-    SUR -->|EVE JSON via agent| WZ
-    LNX -->|Agent 1514/TCP| WZ
-    WIN -->|Agent 1514/TCP| WZ
-    WZ -->|MISP API| MISP
-    WZ -->|TI lookups| EXT[VT/AbuseIPDB/OTX APIs]
-    WZ -->|Case API| IRIS
+    PFS -->|"Syslog 514/UDP"| WZ
+    PFS -->|"SPAN mirror"| SUR
+    SUR -->|"EVE JSON via agent"| WZ
+    LNX -->|"Agent 1514/TCP"| WZ
+    WIN -->|"Agent 1514/TCP"| WZ
+    WZ -->|"MISP API"| MISP
+    WZ -->|"TI lookups"| EXT["VT/AbuseIPDB/OTX APIs"]
+    WZ -->|"Case API"| IRIS
 ```
 
 ## 4. End-to-end SOC workflow (required)

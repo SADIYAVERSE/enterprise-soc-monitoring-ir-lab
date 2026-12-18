@@ -1,6 +1,6 @@
 # Resource Planning (Proposed VM Allocation)
 
-> **Status:** Proposed planning only (not live-tested on this laptop). Validate on the external Proxmox server during deployment.  
+> **Status:** Proposed planning only (not live-tested). Validate on the external Proxmox server during deployment.
 > **Instructor RAM guidance:** 36 GB minimum; 32–64 GB preferred range.
 
 ## 1. Planning assumptions
