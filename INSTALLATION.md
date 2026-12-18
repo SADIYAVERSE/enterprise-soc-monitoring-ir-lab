@@ -2,6 +2,8 @@
 
 This guide covers the **planned installation** of the SOC lab on an external Proxmox server. No large images are downloaded by this repository; download ISO/cloud images only on the target server when you are ready to deploy.
 
+> Read first: [REQUIREMENTS.md](REQUIREMENTS.md), [PREREQUISITES.md](PREREQUISITES.md), [RESOURCE_PLANNING.md](RESOURCE_PLANNING.md), [PORTS_AND_NETWORK.md](PORTS_AND_NETWORK.md).
+
 ## Prerequisites
 
 ### Hardware (external server)
@@ -13,7 +15,7 @@ This guide covers the **planned installation** of the SOC lab on an external Pro
 ### Software
 - Proxmox VE 8.x ISO (download on target server only)
 - Ubuntu Server 22.04 LTS ISO (download on target server only)
-- pfSense CE ISO (for pfSensor role, download on target server only)
+- pfSense CE ISO (candidate for pfSensor role; **confirm exact product with instructor before use**, download on target server only)
 
 ### Workstation
 - Windows with PuTTY (or OpenSSH client)
@@ -144,7 +146,10 @@ sudo tailscale up --ssh --advertise-tags=tag:soc-admin
 ```
 Apply ACL policy from `configs/tailscale/acl-policy.json` in the Tailscale admin console.
 
-## 10. Validation
+## 10. Threat intel API keys (optional)
+For VirusTotal/AbuseIPDB/OTX lookups, create API keys on the respective platforms (no keys in repo), store in `.env` on the admin/server host, and test with scripts in `integrations/`.
+
+## 11. Validation
 
 Run the checklist:
 ```bash

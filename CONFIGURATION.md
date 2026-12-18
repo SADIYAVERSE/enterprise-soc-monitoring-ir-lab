@@ -20,6 +20,9 @@ This document explains the key configuration files in the repository and how the
 | Tailscale ACL | `configs/tailscale/acl-policy.json` | Tailscale admin console | Remote access control |
 | MISP integration | `integrations/misp/` | `/opt/soc-integrations/misp/` | IOC enrichment |
 | IRIS integration | `integrations/iris/` | `/opt/soc-integrations/iris/` | Case creation |
+| VirusTotal lookup | `integrations/virustotal/vt_lookup.py` | analyst workstation/server | IP/domain/url/hash reputation |
+| AbuseIPDB lookup | `integrations/abuseipdb/abuseipdb_lookup.py` | analyst workstation/server | IP abuse reputation |
+| OTX lookup | `integrations/otx/otx_lookup.py` | analyst workstation/server | IOC pulse/context |
 
 ## Wazuh configuration highlights
 

@@ -3,6 +3,8 @@
 ## Deployment principle
 This project is designed to be **deployed on an external Proxmox server**, not on a personal laptop. The repository contains configs, rules, scripts, and simulated data so development remains lightweight.
 
+> See also: [REQUIREMENTS.md](REQUIREMENTS.md), [RESOURCE_PLANNING.md](RESOURCE_PLANNING.md), [PREREQUISITES.md](PREREQUISITES.md), [PROJECT_SCOPE.md](PROJECT_SCOPE.md).
+
 ## Pre-deployment checklist
 
 - [ ] External server meets minimum specs (8c/32GB/500GB SSD)

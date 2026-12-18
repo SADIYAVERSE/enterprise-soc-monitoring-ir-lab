@@ -35,6 +35,9 @@ secrets*.yaml
 /backups/
 /tmp/
 /local-data/
+/evidence/
+*.bak
+*.bak.*
 
 # Python
 __pycache__/

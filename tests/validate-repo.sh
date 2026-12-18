@@ -8,8 +8,10 @@ required=(
   README.md PROJECT_OVERVIEW.md ARCHITECTURE.md NETWORK_DESIGN.md INSTALLATION.md DEPLOYMENT.md
   CONFIGURATION.md WAZUH_DETECTION_RULES.md SURICATA_RULES.md INCIDENT_RESPONSE.md THREAT_INTELLIGENCE.md
   TESTING.md TROUBLESHOOTING.md SECURITY.md .gitignore .env.example LICENSE
+  REQUIREMENTS.md PREREQUISITES.md RESOURCE_PLANNING.md PORTS_AND_NETWORK.md COST_ESTIMATION.md PROJECT_SCOPE.md
   configs/wazuh/local_rules.xml configs/wazuh/ossec-manager.conf configs/suricata/suricata.yaml configs/suricata/rules/local.rules
   integrations/misp/enrich_ioc.py integrations/iris/create_case.py integrations/iris/case-template.json
+  integrations/virustotal/vt_lookup.py integrations/abuseipdb/abuseipdb_lookup.py integrations/otx/otx_lookup.py
 )
 
 for f in "${required[@]}"; do
@@ -39,7 +41,7 @@ fi
 
 # Python syntax
 if command -v python3 >/dev/null 2>&1; then
-  python3 -m py_compile integrations/misp/enrich_ioc.py integrations/iris/create_case.py
+  python3 -m py_compile integrations/misp/enrich_ioc.py integrations/iris/create_case.py integrations/virustotal/vt_lookup.py integrations/abuseipdb/abuseipdb_lookup.py integrations/otx/otx_lookup.py
   echo "Python syntax: OK"
 fi
 

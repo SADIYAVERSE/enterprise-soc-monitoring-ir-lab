@@ -66,3 +66,4 @@ if (Test-Path (Join-Path $root '.env')) {
 }
 
 Write-Host "All local validations passed." -ForegroundColor Green
+

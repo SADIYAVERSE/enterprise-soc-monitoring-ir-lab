@@ -1,12 +1,11 @@
 # Testing & Validation
 
 ## Testing approach
-Testing is split into:
-1. **Local static validation** (safe on laptop) - syntax, presence, secret scan.
-2. **Simulated log review** (safe on laptop) - sample logs demonstrate detections.
-3. **Live lab validation** (external Proxmox server only) - real rule triggering.
+1. **Local static validation** (safe on laptop) - syntax/presence/secret scan.
+2. **Simulated log review** (safe) - sample logs demonstrate detections.
+3. **Live lab validation** (external Proxmox server only) - real triggers/integrations.
 
-## 1. Local static validation
+## 1. Local static validation (performed)
 
 Run:
 ```powershell
@@ -16,80 +15,38 @@ powershell -ExecutionPolicy Bypass -File .\tests\validate-repo.ps1
 bash tests/validate-repo.sh
 ```
 
-Checks:
-- Required files exist.
-- XML is well-formed (`local_rules.xml`).
-- YAML is parseable (`suricata.yaml`) when Python is available.
-- JSON is parseable (integration templates).
-- No obvious secret patterns in tracked files.
+Checks: required files exist, XML/JSON parse, basic secret scan. Python scripts compile (`py_compile`). Shell scripts `bash -n`.
 
-## 2. Simulated log evidence
+## 2. Simulated evidence
+- `logs/auth/auth.log.sample` - SSH failures/success + sudo attempts (SOC-001/SOC-005)
+- `logs/suricata/fast.log.sample` and `eve-alerts.json` - scan/UA/DNS alerts
+- `logs/wazuh/alerts.json.sample` - example Wazuh alert format
 
-| File | What it shows |
-|---|---|
-| `logs/auth/auth.log.sample` | SSH failed logins and a success (SOC-001) |
-| `logs/suricata/fast.log.sample` | Suricata fast alerts for scan/UA |
-| `logs/suricata/eve-alerts.json` | EVE JSON alerts for Wazuh ingestion testing |
-| `logs/wazuh/alerts.json.sample` | Example Wazuh alert output format |
+## 3. Required test cases (planned/live)
 
-## 3. Live validation scenarios (external lab only)
-
-### SOC-001: SSH brute force
-- **Source:** endpoint01 auth.log
-- **Action (lab only):** run `hydra` or repeated SSH attempts from a test host against endpoint01.
-- **Expected:** Wazuh rules 100100/100101 fire; 100102 fires if a success follows.
-- **Evidence:** Wazuh dashboard alert, `/var/ossec/logs/alerts/alerts.json`.
-
-### SOC-002: Nmap scan
-- **Source:** Suricata on mirror
-- **Action (lab only):** `nmap -sS -Pn 10.10.30.10` from test host.
-- **Expected:** Suricata SID 1000001, Wazuh rule 100111.
-- **Evidence:** fast.log, eve.json, Wazuh alert.
-
-### SOC-003: Suspicious HTTP User-Agent
-- **Action:** `curl -A "sqlmap/1.7" http://10.10.30.10/` (against a test web server in lab).
-- **Expected:** Suricata SID 1000003, Wazuh rule 100112.
-
-### SOC-004: DNS beaconing pattern
-- **Action:** scripted repeated DNS queries (see `scripts/simulate-dns-beacon.sh` - run only in lab).
-- **Expected:** Suricata SID 1000010.
-
-### SOC-005: Unauthorized sudo
-- **Action:** from a non-sudo user, run `sudo whoami` multiple times.
-- **Expected:** Wazuh rule 100120/100121.
-
-### SOC-006: FIM critical file change
-- **Action:** `sudo touch /etc/ssh/sshd_config` or add a comment line (then revert).
-- **Expected:** Wazuh syscheck alert, rule 100130.
-
-### SOC-007: IOC enrichment
-- **Action:** run `python3 integrations/misp/enrich_ioc.py --type ip-src --value 203.0.113.50` against live MISP.
-- **Expected:** JSON response with match/no-match; analyst creates IRIS case.
+| ID | Test | Method (lab only) | Expected result | Actual result | Evidence | Status |
+|---|---|---|---|---|---|---|
+| T-01 | Wazuh agent connectivity | Register Linux agent; check `agent_control -l` | Agent active/connected | Not run (no live lab) | Pending | Pending |
+| T-02 | Windows failed login detection | Generate failed logon (4625) on Windows endpoint | Wazuh alert for failed auth | Not run | Pending | Pending |
+| T-03 | Linux authentication log test | Failed SSH attempts to endpoint01 | Rule 100100/100101 triggers | Not run (simulated log only) | `logs/auth/auth.log.sample` | Simulated |
+| T-04 | Suricata alert generation | Authorized `nmap -sS` in isolated lab | SID 1000001 alert in eve/fast log | Not run (simulated) | `logs/suricata/*` | Simulated |
+| T-05 | IOC reputation lookup (VT/AbuseIPDB/OTX) | Run lookup scripts with API keys | JSON response with reputation/context | Not run (no API keys/live call) | Script syntax check only | Pending |
+| T-06 | MISP indicator management | Create/search IOC in MISP | IOC stored/found via API/UI | Not run | Pending | Pending |
+| T-07 | DFIR-IRIS incident creation | `create_case.py --dry-run` then live API | Case created in IRIS | Dry-run/syntax only | `integrations/iris/case-template.json` | Partial (template/syntax) |
+| T-08 | SSH access test | SSH/PuTTY to Ubuntu VM with key | Successful login, logged | Not run | Pending | Pending |
+| T-09 | Tailscale connectivity test | `tailscale status`/ping mgmt IP | Admin reaches mgmt over tailnet | Not run | Pending | Pending |
+| T-10 | Integration test (alert->IOC->case) | Trigger alert, enrich IOC, create IRIS case | Case contains alert+IOC context | Not run | Pending | Pending |
 
 ## 4. Validation commands (target server)
 
 ```bash
-# Suricata config test
 sudo suricata -T -c /etc/suricata/suricata.yaml -v
-
-# Wazuh config test
 sudo /var/ossec/bin/wazuh-analysisd -t
-
-# Wazuh agent status
 sudo /var/ossec/bin/agent_control -l
-
-# Services
 sudo systemctl status wazuh-manager suricata wazuh-agent
 ```
 
-## 5. Results template
-
-| Scenario | Date | Tester | Result | Evidence | Notes |
-|---|---|---|---|---|---|
-| SOC-001 | pending | - | Pending live deployment | - | Simulated log provided |
-| SOC-002 | pending | - | Pending live deployment | - | Rule syntax validated |
-| SOC-003 | pending | - | Pending live deployment | - | Rule syntax validated |
-| SOC-004 | pending | - | Pending live deployment | - | Rule syntax validated |
-| SOC-005 | pending | - | Pending live deployment | - | Rule syntax validated |
-| SOC-006 | pending | - | Pending live deployment | - | Rule syntax validated |
-| SOC-007 | pending | - | Pending live deployment | - | Script syntax validated |
+## 5. Evidence policy
+- Store screenshots/log excerpts in `evidence/` (when live) but never commit secrets/PCAPs/private data.
+- Record UTC timestamps and SHA256 hashes for preserved evidence.
+- Do not make up test results.

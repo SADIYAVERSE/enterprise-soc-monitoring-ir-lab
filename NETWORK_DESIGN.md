@@ -1,5 +1,8 @@
 # Network Design
 
+> See also: [PORTS_AND_NETWORK.md](PORTS_AND_NETWORK.md) for the port matrix and service flows.  
+> **pfSensor note:** "pfSensor" is the name provided in training; exact product/spelling must be confirmed. This design uses a firewall/sensor role (pfSense/OPNsense/other can fit).
+
 ## 1. Network segmentation
 
 The lab is segmented into four logical zones. Segmentation limits blast radius and makes detection boundaries clear.

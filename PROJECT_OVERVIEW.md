@@ -4,89 +4,33 @@
 **Enterprise SOC Monitoring and Incident Response Lab**
 
 ## Purpose
-This project is an original, portfolio-grade Security Operations Center (SOC) lab designed to demonstrate practical blue-team skills: architecture design, log collection, detection engineering, alert triage, threat intelligence enrichment, incident case management, and incident response.
+Original portfolio SOC lab demonstrating blue-team skills: architecture design, log collection, detection engineering, alert triage, IOC/threat intelligence enrichment, incident case management, and incident response.
 
-It is built as a **documentation + configuration + simulation** project so it can be developed and reviewed on a low-resource laptop, while remaining ready for live deployment on an external Proxmox server.
-
-## Problem statement
-Small SOC teams need visibility across endpoints and networks, reliable detections, and a repeatable incident-handling process. This lab models that workflow end-to-end:
-
-1. Collect telemetry (host logs, auth logs, IDS alerts, sensor syslog).
-2. Normalize and correlate in Wazuh.
-3. Detect suspicious behavior with custom Wazuh and Suricata rules.
-4. Enrich indicators with MISP.
-5. Track investigations in IRIS.
-6. Respond using documented playbooks.
+Built as a **documentation + configuration + simulation** project for a low-resource laptop, ready for live deployment on an external Proxmox server.
 
 ## Scope
+- **In scope:** Proxmox design, pfSensor (name to confirm) sensor/firewall role, Wazuh SIEM, Suricata IDS, Ubuntu/Windows endpoint telemetry design, Sysmon/auditd/log collection, Tailscale remote access, MISP + VirusTotal + AbuseIPDB + AlienVault OTX IOC workflow, DFIR-IRIS case management, SSH admin, playbooks, testing/validation docs.
+- **Out of scope (now):** live deployment on laptop, production HA, real 24/7 traffic, paid subscriptions, unverified claims.
 
-### In scope
-- SOC architecture and segmented network design.
-- Proxmox VM layout and resource plan.
-- Ubuntu Server baseline hardening and service roles.
-- Wazuh manager/agent configuration and custom detection rules.
-- Suricata IDS configuration and custom rules.
-- pfSensor traffic mirroring and syslog forwarding design.
-- Tailscale secure remote administration design.
-- MISP threat intelligence integration (scripts/config/templates).
-- IRIS incident management integration (scripts/templates).
-- SSH/PuTTY administration procedures.
-- Simulated logs and validation scenarios.
-- Incident response playbooks and testing evidence templates.
+## Component status (honest)
 
-### Out of scope (this version)
-- Live deployment on the author's laptop.
-- Production-grade HA/clustering.
-- 24/7 real traffic ingestion.
-- Full Windows domain (planned future extension).
-- Automated malware detonation sandbox.
-
-## Design principles
-
-- **Modular:** each component has its own config folder and can be replaced/extended.
-- **Safe-by-default:** no public management exposure; secrets in `.env` only.
-- **Evidence-driven:** every detection maps to a log source, rule, and response step.
-- **Realistic but lightweight:** real configs and rules, simulated telemetry.
-- **Transparent:** components are marked as `Designed`, `Configured`, `Simulated`, or `Pending live deployment`.
-
-## Component status
-
-| Component | Status | Notes |
-|---|---|---|
-| Architecture & network design | Designed / Documented | Diagrams and topology included |
-| Proxmox VM plan | Designed | Ready for external server |
-| Ubuntu Server baseline | Configured (templates) | cloud-init + hardening notes |
-| pfSensor | Designed / Configured (reference) | Interface/mirror/syslog plan |
-| Wazuh SIEM | Configured / Simulated | ossec.conf snippets, local rules, sample alerts |
-| Suricata IDS | Configured / Simulated | suricata.yaml tuning + local rules + EVE samples |
-| Tailscale | Designed / Configured | ACL policy and onboarding steps |
-| MISP | Integration scripted | Requires live MISP instance |
-| IRIS | Integration scripted | Requires live IRIS instance |
-| SSH/PuTTY | Documented | Procedures and hardening |
-| Incident playbooks | Documented | 4 playbooks |
-| Testing | Simulated / Locally validated | Validation scripts included |
+| Component | Status |
+|---|---|
+| Architecture/network/ports/resource/cost docs | Documented |
+| Proxmox VM plan | Designed (proposed) |
+| Ubuntu baseline + auditd + agent config | Configured (templates) |
+| pfSensor role | Designed (exact product name/spelling needs instructor confirmation) |
+| Wazuh rules/config | Configured + simulated samples |
+| Suricata rules/config | Configured + simulated samples |
+| Windows endpoint + Sysmon | Planned/documented (not deployed) |
+| Tailscale | Designed/config template |
+| MISP | Integration script/template (live pending) |
+| VirusTotal/AbuseIPDB/OTX | Integration scripts/templates (live pending, API keys required) |
+| DFIR-IRIS | Integration script/template (live pending) |
+| End-to-end live workflow | Pending external server deployment |
 
 ## Original detection scenarios
+SOC-001 SSH brute force, SOC-002 Nmap/recon, SOC-003 suspicious web UA/probe, SOC-004 DNS beaconing, SOC-005 unauthorized sudo, SOC-006 critical FIM change, SOC-007 IOC enrichment/case creation. See `WAZUH_DETECTION_RULES.md`, `SURICATA_RULES.md`, `TESTING.md`.
 
-| ID | Scenario | Source | Detection |
-|---|---|---|---|
-| SOC-001 | SSH brute force followed by success | auth.log / Wazuh agent | Wazuh local rules 100100-100102 |
-| SOC-002 | Nmap SYN scan | Suricata EVE | local.rules SID 1000001 + Wazuh escalation 100110 |
-| SOC-003 | Suspicious HTTP User-Agent (sqlmap/curl exploit probe) | Suricata EVE | local.rules SID 1000003-1000004 |
-| SOC-004 | DNS beaconing pattern | Suricata DNS EVE | local.rules SID 1000010 |
-| SOC-005 | Unauthorized sudo attempt | auth.log | Wazuh rule 100120 |
-| SOC-006 | Critical file change (/etc/passwd, sshd_config) | Wazuh syscheck | Wazuh rule 100130 |
-| SOC-007 | Known-bad IOC match | MISP enrichment | integration script + IRIS case |
-
-## Deliverables
-- Complete documentation set (architecture, network, install, deploy, config, testing, troubleshooting, security).
-- Wazuh and Suricata configuration/rules.
-- Simulated logs for analyst practice.
-- Integration scripts for MISP and IRIS.
-- Validation scripts.
-- Diagrams (Mermaid).
-
-## Intended audience
-- Recruiters/hiring managers reviewing a cybersecurity portfolio.
-- SOC analysts/students learning lab architecture.
-- The author (future expansion as training progresses).
+## Key new planning docs
+`REQUIREMENTS.md`, `PREREQUISITES.md`, `RESOURCE_PLANNING.md`, `PORTS_AND_NETWORK.md`, `COST_ESTIMATION.md`, `PROJECT_SCOPE.md`.

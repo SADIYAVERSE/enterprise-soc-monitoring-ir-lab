@@ -1,48 +1,51 @@
 # Security Policy
 
 ## Lab safety
-
 This project is for **authorized, isolated lab use only**. Do not run scans, brute-force tools, or exploitation attempts against systems you do not own or have explicit permission to test.
 
 ## Secrets management
+- **Never store API keys in GitHub.** Use `.env` (local only) from `.env.example`.
+- `.env` is in `.gitignore`.
+- Never publish passwords, tokens, private keys, sensitive logs, or PCAPs.
+- Run `scripts/scan-secrets.sh` (or `tests/validate-repo.ps1`) before committing.
 
-- **Never commit** passwords, API keys, tokens, private keys, or real IPs tied to personal infrastructure.
-- Use `.env` (local only) for secrets; `.env.example` contains placeholders.
-- `.gitignore` excludes `.env`, keys, certs, PCAPs, and VM images.
-- Run `scripts/scan-secrets.sh` before committing.
-
-## Credential handling
-
-- Default/placeholder credentials must be changed on deployment.
+## Credential & access handling
+- Change default/placeholder credentials on deployment.
 - Use SSH keys instead of passwords.
-- Store MISP/IRIS/Wazuh API keys in environment variables.
-- Rotate keys after any suspected exposure.
+- Store MISP/IRIS/VT/AbuseIPDB/OTX/Wazuh keys in environment variables.
+- Rotate keys after suspected exposure.
 
 ## Network exposure
+- Do not expose Proxmox (8006), Wazuh (443/55000), MISP, IRIS, or SSH to the public internet.
+- Use Tailscale or local management network for admin access.
+- Apply default-deny firewall policy.
 
-- Do not expose Proxmox (8006), Wazuh (443/55000), MISP (443), IRIS (443), or SSH (22) to the public internet.
-- Use Tailscale for remote admin access.
-- Apply pfSensor default-deny firewall policy.
-
-## Data handling
-
-- Simulated logs in this repo contain no real personal data.
-- Do not upload real PCAPs or sensitive logs to GitHub.
+## Data handling & forensics
+- Simulated logs in repo contain no real personal data.
+- Preserve forensic originals; work on copies and record SHA256 hashes.
 - Sanitize any real incident data before sharing.
 
-## Vulnerability reporting
+## Testing safety
+- Use isolated lab networks for testing.
+- Only conduct authorized security tests.
+- Label simulated vs real results.
 
-If you find a security issue in this project (e.g., accidental secret, unsafe script), open a private report to the repository owner or contact via GitHub.
+## Backup and recovery
+- Snapshot VMs before risky changes.
+- Back up Wazuh/Suricata/MISP/IRIS configs and IRIS DB.
+- Test restore procedure before relying on backups.
 
 ## Hardening checklist (deployment)
-
 - [ ] Change all default passwords
 - [ ] Enable SSH key-only auth
 - [ ] Enable Proxmox 2FA
-- [ ] Restrict Wazuh API access
+- [ ] Restrict Wazuh API/dashboard access
 - [ ] Use TLS for web interfaces
 - [ ] Patch Ubuntu VMs
 - [ ] Limit sudo users
 - [ ] Enable auditd
 - [ ] Back up configs
 - [ ] Review Tailscale ACLs
+
+## Reporting
+If you find an accidental secret or unsafe script, report privately to the repository owner.
