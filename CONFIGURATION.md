@@ -29,9 +29,9 @@ This document explains the key configuration files in the repository and how the
 - **Agent enrollment:** TCP 1515, using enrollment password or key.
 - **Agent communication:** TCP 1514.
 - **Syslog ingestion:** UDP 514 from pfSensor (`remote` block).
-- **Suricata EVE ingestion:** `localfile` block monitoring `/var/log/suricata/eve.json` as `json`.
-- **FIM (syscheck):** monitor `/etc/passwd`, `/etc/group`, `/etc/ssh/sshd_config`, `/etc/sudoers`.
-- **Log collection:** `/var/log/auth.log`, `/var/log/syslog`, audit logs.
+- **Suricata EVE ingestion (separate-VM topology):** install Wazuh agent on the Suricata VM and use the `agent.conf` `suricata` `<localfile>` block to read `/var/log/suricata/eve.json` (JSON). Use the manager-side `localfile` only when `eve.json` is on the same host as the Wazuh manager. Do not enable both paths at once.
+- **FIM (syscheck):** monitor `/etc/passwd`, `/etc/group`, `/etc/ssh/sshd_config`, `/etc/sudoers`, `/etc/sudoers.d`, `/var/www` (real-time).
+- **Log collection:** `/var/log/auth.log`, `/var/log/syslog`, `/var/log/audit/audit.log`.
 
 ## Suricata configuration highlights
 

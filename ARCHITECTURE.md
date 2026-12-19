@@ -37,7 +37,7 @@ flowchart TB
     end
     PFS -->|"Syslog 514/UDP"| WZ
     PFS -->|"SPAN mirror"| SUR
-    SUR -->|"EVE JSON"| WZ
+    SUR -->|"EVE JSON via Wazuh agent"| WZ
     LNX -->|"Agent 1514/TCP"| WZ
     WIN -->|"Agent 1514/TCP"| WZ
     WZ -->|"MISP API"| MISP
@@ -49,7 +49,7 @@ flowchart TB
 
 1. **Endpoint log generation:** Linux auth.log/syslog/auditd/FIM events are generated (Windows Event Logs/Sysmon optional).
 2. **Wazuh agent collection:** Wazuh agents read local logs and securely forward to Wazuh manager (1514/TCP; enrollment 1515/TCP).
-3. **Suricata network monitoring:** pfSensor mirrors traffic to Suricata sensor NIC (no IP). Suricata inspects packets.
+3. **Suricata network monitoring:** pfSensor mirrors traffic to Suricata sensor NIC (no IP). Suricata inspects packets. (Separate-VM deployment: Suricata host runs a Wazuh agent that forwards EVE JSON.)
 4. **Alert generation:** Suricata writes EVE JSON alerts; Wazuh generates alerts from decoders/rules/correlation.
 5. **Wazuh alert analysis/correlation:** Wazuh decodes events and applies local rules (SSH brute force, sudo, FIM, Suricata severity, auditd, new user).
 6. **IOC investigation:** Analyst extracts IP/domain/hash/URL from alert.

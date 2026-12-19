@@ -49,7 +49,7 @@ This project is designed to be **deployed on an external Proxmox server**. The r
 ### Phase 3 - Detections
 10. Apply `configs/wazuh/local_rules.xml`.
 11. Apply `configs/suricata/rules/local.rules`.
-12. Configure Wazuh to ingest Suricata EVE JSON.
+12. Configure Wazuh to ingest Suricata EVE JSON (separate-VM topology: use Wazuh agent on Suricata host to read `/var/log/suricata/eve.json`; do not also enable manager localfile for the same file).
 13. Run validation scenarios from `TESTING.md`.
 14. Take snapshot `detections-validated`.
 

@@ -105,7 +105,7 @@ flowchart LR
     ADMIN -->|"SSH / HTTPS"| WZ
     PFS -. "Mirrored traffic" .-> SURS
     PFS -->|"Syslog 514/UDP"| WZ
-    SURM -->|"EVE JSON (/var/log/suricata/eve.json)"| WZ
+    SURM -->|"EVE JSON via Wazuh agent"| WZ
     LNX -->|"Wazuh Agent 1514/TCP"| WZ
     WIN -->|"Wazuh Agent 1514/TCP"| WZ
     WZ -->|"IOC lookup/API"| MISP
@@ -157,7 +157,7 @@ This section describes how the lab was implemented, based on the actual configur
   - `af-packet` on mirror interface (`eth1`)
   - local rule file loaded (`local.rules`)
 - Deployed custom rules in `configs/suricata/rules/local.rules` for Nmap SYN scan, SSH brute-force network indicator, suspicious user-agents, curl probing, and high-volume DNS query pattern (lab heuristic).
-- Confirmed Suricata telemetry was ingested into Wazuh via EVE JSON. Use one ingestion path in production: either the Wazuh manager `localfile` reading `/var/log/suricata/eve.json` (if Suricata is local to Wazuh) or the Wazuh agent configured for the Suricata host; applying both paths can duplicate alerts.
+- Confirmed Suricata telemetry was ingested into Wazuh via EVE JSON. For the documented separate-VM topology, use the Wazuh agent on the Suricata host to read `/var/log/suricata/eve.json` (agent `localfile`, JSON). Use the Wazuh manager `localfile` only when `eve.json` is on the same host as the Wazuh manager. Do not enable both paths at once (duplicate alerts).
 
 ### 6. Threat intelligence (MISP + external enrichment)
 - Deployed MISP in the SOC network for IOC/event management and local threat context.
