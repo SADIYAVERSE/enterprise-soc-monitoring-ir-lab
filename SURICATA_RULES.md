@@ -12,7 +12,7 @@ Custom local rules are stored in `configs/suricata/rules/local.rules`. They are 
 | 1000003 | 1 | SOC-003 | SOC-LAB Suspicious HTTP User-Agent sqlmap | HTTP | sqlmap UA |
 | 1000004 | 1 | SOC-003 | SOC-LAB Suspicious HTTP User-Agent scanner | HTTP | nikto/nmap/masscan/dirbuster/gobuster UA |
 | 1000005 | 1 | SOC-003 | SOC-LAB Suspicious curl probing | HTTP | curl UA + `/etc/passwd` URI |
-| 1000010 | 1 | SOC-004 | SOC-LAB Possible DNS Beaconing | DNS | High-frequency DNS queries (30 in 60s) heuristic |
+| 1000010 | 2 | SOC-004 | SOC-LAB Possible DNS Beaconing | DNS | High-frequency DNS queries by source (30 in 60s, heuristic; not same-domain match) |
 | 1000020 | 1 | SOC-001 | SOC-LAB Possible SSH Brute Force Network Indicator | TCP | Many SYNs to port 22 (10 in 60s) |
 | 1000030 | 1 | SOC-002 | SOC-LAB ICMP Ping Sweep | ICMP | ICMP echo sweep (20 in 10s) |
 | 1000040 | 1 | SOC-006 | SOC-LAB Cleartext Password POST | HTTP | HTTP POST containing `password=` |

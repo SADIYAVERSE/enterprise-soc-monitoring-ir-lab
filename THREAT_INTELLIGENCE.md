@@ -63,7 +63,7 @@ When enrichment confirms malicious/suspicious IOC:
 - **AlienVault OTX:** API key required; community API.
 - **MISP:** local API key; you control data.
 
-All scripts are **read-only lookups** and return JSON. They were syntax-checked locally; live API calls require keys and internet access on the deployment/admin environment.
+All scripts are **read-only lookups** and return JSON. They auto-load a repo-root `.env` if present (without overriding existing environment variables). Live API calls require valid keys, network access, and provider rate/terms compliance; store only sanitized outputs in the repository.
 
 ## References
 - MISP: https://www.misp-project.org/

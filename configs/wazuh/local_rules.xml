@@ -105,8 +105,8 @@
   <!-- Critical file integrity monitoring -->
   <rule id="100130" level="12">
     <if_sid>550</if_sid>
-    <field name="file">/etc/passwd|/etc/shadow|/etc/ssh/sshd_config|/etc/sudoers</field>
-    <description>SOC-006: Critical system file modified - $(file)</description>
+    <field name="file">/etc/passwd|/etc/group|/etc/ssh/sshd_config|/etc/sudoers|/etc/sudoers.d|/var/www</field>
+    <description>SOC-006: Critical file modified (FIM) - $(file)</description>
     <group>syscheck,fim,persistence,</group>
     <mitre>
       <id>T1098</id>

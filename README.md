@@ -186,7 +186,7 @@ This section describes how the lab was implemented, based on the actual configur
 5. **Detection/correlation:** Wazuh decoders and custom rules generate alerts (e.g., SSH brute force, sudo/privilege escalation, FIM, Suricata-based recon/web/DNS detections).
 6. **Triage:** Analyst reviews severity, source/destination, user/host context, and related events.
 7. **IOC enrichment:** Analyst enriches IP/domain/hash/URL via MISP + VT/AbuseIPDB/OTX scripts.
-8. **Case management:** Incident is created/updated in DFIR-IRIS with observables, evidence, and timeline.
+8. **Case management:** Incident is created/updated in DFIR-IRIS (case record from template; observables/evidence/timeline added during investigation).
 9. **Response:** Analyst follows the relevant playbook (contain, eradicate, recover).
 10. **Validation & closure:** Confirm activity stopped, controls hold, and document lessons learned.
 

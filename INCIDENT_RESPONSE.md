@@ -35,15 +35,11 @@ This lab uses a lightweight NIST-inspired IR lifecycle: **Prepare -> Detect -> A
 
 ## Case template (IRIS)
 
-See `integrations/iris/case-template.json` for the case structure.
+See `integrations/iris/case-template.json` for the base case structure used by `integrations/iris/create_case.py`.
 
-Required fields:
-- Case name, description, severity, SOC ID
-- Affected assets (host/IP)
-- IOCs (IPs, domains, hashes)
-- Timeline entries
-- Evidence references (log paths, alert IDs)
-- Actions taken
+**Template fields (current JSON):** case name, description, customer/client ID, SOC ID, and custom attributes (severity/alert source).
+
+**Add during investigation in IRIS (UI/API):** affected assets, observables/IOCs, timeline entries, evidence references (log paths, alert IDs, hashes), tasks, and actions taken.
 
 ## Evidence handling
 
