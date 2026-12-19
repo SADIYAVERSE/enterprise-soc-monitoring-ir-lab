@@ -9,8 +9,24 @@ No secrets hardcoded.
 """
 from __future__ import annotations
 import argparse, json, os, sys, urllib.parse, urllib.request, urllib.error
+def _load_local_env() -> None:
+    """Load KEY=VALUE pairs from repo-root .env without overriding real env vars."""
+    from pathlib import Path
+    env_path = Path(__file__).resolve().parents[2] / ".env"
+    if not env_path.is_file():
+        return
+    for raw in env_path.read_text(encoding="utf-8", errors="ignore").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        k, v = k.strip(), v.strip().strip('"').strip("'")
+        if k and k not in os.environ:
+            os.environ[k] = v
+
 
 def main() -> int:
+    _load_local_env()
     p = argparse.ArgumentParser()
     p.add_argument('--ip', required=True)
     p.add_argument('--max-age-days', type=int, default=90)

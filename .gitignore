@@ -35,7 +35,7 @@ secrets*.yaml
 /backups/
 /tmp/
 /local-data/
-/evidence/
+# Sanitized evidence may be committed; keep secrets/PCAPs/raw private files out of the repo.
 *.bak
 *.bak.*
 
@@ -57,3 +57,5 @@ node_modules/
 *.dump
 *.lzo
 *.zst
+
+# Python cache

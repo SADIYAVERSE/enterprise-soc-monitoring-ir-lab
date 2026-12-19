@@ -13,10 +13,10 @@ Custom rules are defined in `configs/wazuh/local_rules.xml` and deployed to `/va
 | 100110 | 10 | SOC-002 | Suricata severity 1 alert escalated | - |
 | 100111 | 7 | SOC-002 | Nmap SYN scan signature match | T1046 |
 | 100112 | 8 | SOC-003 | Suspicious HTTP User-Agent (scanner/tool) | T1595 |
-| 100113 | 10 | SOC-004 | DNS beaconing pattern signature match | T1071.004 |
+| 100113 | 10 | SOC-004 | High-volume DNS query pattern match (beaconing heuristic) | T1071.004 |
 | 100120 | 8 | SOC-005 | Unauthorized sudo attempt | T1548.003 |
 | 100121 | 10 | SOC-005 | 3 unauthorized sudo attempts in 120s (same user) | T1548.003 |
-| 100130 | 12 | SOC-006 | Critical file modified (passwd/shadow/sshd_config/sudoers) | T1098, T1547 |
+| 100130 | 12 | SOC-006 | Critical file modified (passwd/group/sshd_config/sudoers/sudoers.d/www) | T1098, T1547 |
 | 100140 | 10 | SOC-007 | New user account created | T1136.001 |
 | 100150 | 12 | SOC-008 | Suspicious command execution via auditd | T1059 |
 
@@ -25,7 +25,7 @@ Custom rules are defined in `configs/wazuh/local_rules.xml` and deployed to `/va
 - **Correlation:** 100101 uses `frequency/timeframe/same_srcip` to reduce noise from single typos.
 - **Escalation:** 100102 correlates failures with a later success to flag potential compromise.
 - **Suricata integration:** rules 100110-100113 match on `data.alert.signature` and `data.alert.severity` from Suricata EVE JSON ingested by Wazuh.
-- **FIM:** 100130 depends on syscheck monitoring configured in `ossec-manager.conf` / `agent.conf`.
+- **FIM:** 100130 depends on syscheck monitoring configured in `ossec-manager.conf` / `agent.conf`. `/etc/shadow` is covered by auditd rules, not by the current syscheck/FIM file list.
 - **Auditd:** 100150 depends on auditd logs forwarded via the Wazuh agent.
 
 ## Deployment

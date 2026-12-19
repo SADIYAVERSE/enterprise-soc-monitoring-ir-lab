@@ -10,8 +10,24 @@ No secrets hardcoded.
 """
 from __future__ import annotations
 import argparse, json, os, sys, urllib.request, urllib.error
+def _load_local_env() -> None:
+    """Load KEY=VALUE pairs from repo-root .env without overriding real env vars."""
+    from pathlib import Path
+    env_path = Path(__file__).resolve().parents[2] / ".env"
+    if not env_path.is_file():
+        return
+    for raw in env_path.read_text(encoding="utf-8", errors="ignore").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        k, v = k.strip(), v.strip().strip('"').strip("'")
+        if k and k not in os.environ:
+            os.environ[k] = v
+
 
 def main() -> int:
+    _load_local_env()
     p = argparse.ArgumentParser()
     p.add_argument('--type', required=True, help='OTX indicator type (IPv4, domain, hostname, url, file)')
     p.add_argument('--value', required=True)
@@ -21,7 +37,7 @@ def main() -> int:
         print(json.dumps({'ok': False, 'error': 'OTX_API_KEY not set'})); return 2
     # OTX indicator endpoint (DirectConnect API)
     base = 'https://otx.alienvault.com/api/v1/indicators'
-    url = f"{base}/{a.type}/general/{a.value}"
+    url = f"{base}/{a.type}/{a.value}/general"
     req = urllib.request.Request(url, headers={'X-OTX-API-KEY': key, 'Accept': 'application/json'})
     try:
         with urllib.request.urlopen(req, timeout=20) as r:

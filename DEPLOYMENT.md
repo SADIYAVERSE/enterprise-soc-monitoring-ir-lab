@@ -1,4 +1,6 @@
-# Deployment Guide (External Proxmox Server)
+# Deployment Guide (Proxmox Lab)
+
+> **Status:** Deployed and validated by the author in an isolated Proxmox lab. This document retains the deployment steps/checklist used for the build.
 
 ## Deployment principle
 This project is designed to be **deployed on an external Proxmox server**. The repository contains configs, rules, scripts, and simulated data so development remains lightweight.
@@ -85,7 +87,7 @@ sudo tail -f /var/log/suricata/eve.json
 sudo systemctl status wazuh-agent
 ```
 
-## Live-deployment notes
+## Deployment hardening notes
 - Replace all `CHANGE_ME` values in `.env`.
 - Use real TLS certificates (or internal CA) for MISP/IRIS/Wazuh.
 - Restrict Wazuh API and dashboard to admin/tailnet.

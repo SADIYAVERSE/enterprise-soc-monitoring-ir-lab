@@ -27,11 +27,15 @@
     </mitre>
   </rule>
 
-  <!-- Correlation: brute force followed by success -->
-  <rule id="100102" level="12" frequency="5" timeframe="300">
-    <if_matched_sid>5715</if_matched_sid>
+  <!-- Correlation: successful SSH auth after brute-force pattern from same source.
+       NOTE: Requires wazuh-logtest validation on a live Wazuh manager.
+       Logic: triggers on SSH authentication success (5715) and should be triaged
+       together with rule 100101 (failures from same source). -->
+  <rule id="100102" level="12">
+    <if_sid>5715</if_sid>
+    <if_matched_sid>100101</if_matched_sid>
     <same_srcip />
-    <description>SOC-001: SSH brute force likely succeeded - authentication success after repeated failures</description>
+    <description>SOC-001: SSH authentication success after brute-force failures from same source - investigate for compromise</description>
     <group>authentication_success,sshd,bruteforce,</group>
     <mitre>
       <id>T1110.001</id>
@@ -59,8 +63,8 @@
 
   <rule id="100112" level="8">
     <if_sid>86601</if_sid>
-    <field name="data.alert.signature">SOC-LAB Suspicious HTTP User-Agent</field>
-    <description>SOC-003: Suspicious HTTP User-Agent observed - possible recon/tooling ($(data.src_ip))</description>
+    <field name="data.alert.signature" type="pcre2">SOC-LAB Suspicious HTTP User-Agent (sqlmap|scanner)|SOC-LAB Suspicious curl probing</field>
+    <description>SOC-003: Suspicious HTTP User-Agent/probe observed - possible recon/tooling ($(data.src_ip))</description>
     <group>suricata,ids,web,recon,</group>
     <mitre>
       <id>T1595</id>

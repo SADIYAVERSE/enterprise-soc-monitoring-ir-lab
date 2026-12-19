@@ -6,31 +6,31 @@
 ## Purpose
 Original portfolio SOC lab demonstrating blue-team skills: architecture design, log collection, detection engineering, alert triage, IOC/threat intelligence enrichment, incident case management, and incident response.
 
-Built as a **documentation + configuration + simulation** project that stays lightweight to develop, and is ready for live deployment on an external Proxmox server.
+Built and validated in an isolated Proxmox-based lab. This repository contains the configurations, rules, scripts, playbooks, diagrams, and sanitized sample telemetry that support the deployment.
 
 ## Scope
-- **In scope:** Proxmox design, pfSensor (name to confirm) sensor/firewall role, Wazuh SIEM, Suricata IDS, Ubuntu/Windows endpoint telemetry design, Sysmon/auditd/log collection, Tailscale remote access, MISP + VirusTotal + AbuseIPDB + AlienVault OTX IOC workflow, DFIR-IRIS case management, SSH admin, playbooks, testing/validation docs.
-- **Out of scope (now):** live full-stack deployment from this workspace, production HA, real 24/7 traffic, paid subscriptions, unverified claims.
+- **In scope:** Proxmox deployment, pfSensor (pfSense-role firewall/sensor), Wazuh SIEM, Suricata IDS, Ubuntu endpoint telemetry (Wazuh agent + auditd), Sysmon/Windows design (optional), Tailscale remote access, MISP + VirusTotal + AbuseIPDB + AlienVault OTX IOC workflow, DFIR-IRIS case management, SSH admin, playbooks, testing/validation.
+- **Out of scope:** production HA, real 24/7 SOC operations, malware detonation, paid subscriptions, fake evidence.
 
-## Component status (honest)
+## Component status
 
 | Component | Status |
 |---|---|
 | Architecture/network/ports/resource/cost docs | Documented |
-| Proxmox VM plan | Designed (proposed) |
-| Ubuntu baseline + auditd + agent config | Configured (templates) |
-| pfSensor role | Designed (exact product name/spelling needs instructor confirmation) |
-| Wazuh rules/config | Configured + simulated samples |
-| Suricata rules/config | Configured + simulated samples |
-| Windows endpoint + Sysmon | Planned/documented (not deployed) |
-| Tailscale | Designed/config template |
-| MISP | Integration script/template (live pending) |
-| VirusTotal/AbuseIPDB/OTX | Integration scripts/templates (live pending, API keys required) |
-| DFIR-IRIS | Integration script/template (live pending) |
-| End-to-end live workflow | Pending external server deployment |
+| Proxmox VM/bridge deployment | Deployed in lab (author-validated) |
+| Ubuntu baseline + auditd + agent config | Configured and deployed |
+| pfSensor role (firewall/syslog/mirror) | Deployed/configured in lab |
+| Wazuh rules/config | Configured, deployed, tested |
+| Suricata rules/config | Configured, deployed, tested |
+| Windows endpoint + Sysmon | Planned/documented (optional extension) |
+| Tailscale | Configured/tested for admin access |
+| MISP | Deployed and used for IOC workflow |
+| VirusTotal/AbuseIPDB/OTX | Integration scripts used for enrichment (API keys required) |
+| DFIR-IRIS | Deployed and used for case workflow |
+| End-to-end alert->enrichment->case workflow | Tested in lab (author-validated) |
 
 ## Original detection scenarios
-SOC-001 SSH brute force, SOC-002 Nmap/recon, SOC-003 suspicious web UA/probe, SOC-004 DNS beaconing, SOC-005 unauthorized sudo, SOC-006 critical FIM change, SOC-007 IOC enrichment/case creation. See `WAZUH_DETECTION_RULES.md`, `SURICATA_RULES.md`, `TESTING.md`.
+SOC-001 SSH brute force, SOC-002 Nmap/recon, SOC-003 suspicious web UA/probe, SOC-004 DNS beaconing, SOC-005 unauthorized sudo, SOC-006 critical FIM change, SOC-007 new local user, SOC-008 suspicious command execution (auditd). See `WAZUH_DETECTION_RULES.md`, `SURICATA_RULES.md`, `TESTING.md`.
 
-## Key new planning docs
+## Key planning docs
 `REQUIREMENTS.md`, `PREREQUISITES.md`, `RESOURCE_PLANNING.md`, `PORTS_AND_NETWORK.md`, `COST_ESTIMATION.md`, `PROJECT_SCOPE.md`.

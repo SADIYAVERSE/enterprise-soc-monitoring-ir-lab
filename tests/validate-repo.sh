@@ -22,7 +22,7 @@ echo "Required files: OK"
 # XML parse
 if command -v python3 >/dev/null 2>&1; then
   python3 - <<'PY'
-import xml.etree.ElementTree as ET, json, yaml, sys
+import xml.etree.ElementTree as ET, json, sys
 ET.parse('configs/wazuh/local_rules.xml')
 print('Wazuh local_rules.xml XML parse: OK')
 json.load(open('integrations/iris/case-template.json'))

@@ -8,7 +8,8 @@ $required = @(
   'CONFIGURATION.md','WAZUH_DETECTION_RULES.md','SURICATA_RULES.md','INCIDENT_RESPONSE.md','THREAT_INTELLIGENCE.md',
   'TESTING.md','TROUBLESHOOTING.md','SECURITY.md','.gitignore','.env.example','LICENSE',
   'configs/wazuh/local_rules.xml','configs/wazuh/ossec-manager.conf','configs/suricata/suricata.yaml','configs/suricata/rules/local.rules',
-  'integrations/misp/enrich_ioc.py','integrations/iris/create_case.py','integrations/iris/case-template.json'
+  'integrations/misp/enrich_ioc.py','integrations/iris/create_case.py','integrations/iris/case-template.json',
+  'integrations/virustotal/vt_lookup.py','integrations/abuseipdb/abuseipdb_lookup.py','integrations/otx/otx_lookup.py'
 )
 
 $missing = @()

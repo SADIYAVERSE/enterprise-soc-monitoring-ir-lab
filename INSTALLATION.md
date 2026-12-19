@@ -1,12 +1,12 @@
 # Installation Guide
 
-This guide covers the **planned installation** of the SOC lab on an external Proxmox server. No large images are downloaded by this repository; download ISO/cloud images only on the target server when you are ready to deploy.
+This guide records the installation approach used for the SOC lab on the Proxmox server. No large images are downloaded by this repository; ISO/cloud images are handled on the deployment server.
 
 > Read first: [REQUIREMENTS.md](REQUIREMENTS.md), [PREREQUISITES.md](PREREQUISITES.md), [RESOURCE_PLANNING.md](RESOURCE_PLANNING.md), [PORTS_AND_NETWORK.md](PORTS_AND_NETWORK.md).
 
 ## Prerequisites
 
-### Hardware (external server)
+### Hardware (lab server / Proxmox host)
 - CPU: 8 cores (VT-x/AMD-V enabled)
 - RAM: 32 GB minimum (64 GB recommended)
 - Storage: 500 GB SSD minimum
